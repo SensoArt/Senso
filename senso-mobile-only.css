@@ -6,7 +6,12 @@
   body.senso-mobile-about-page .top-bar { min-height:132px!important; }
   body.senso-mobile-about-page .senso-mobile-menu-toggle { color:#fff; }
   body.senso-mobile-menu-open.senso-mobile-about-page .senso-mobile-menu-toggle { color:#111; }
-  body.senso-mobile-home-page header { z-index:1!important; }
+  body.senso-mobile-home-page .hero-panel { overflow:visible; }
+  body.senso-mobile-home-page header { z-index:1000!important; }
+  .senso-mobile-menu-band { top:0; height:132px; z-index:999; }
+  body.senso-mobile-primary-page .top-bar, body.senso-mobile-primary-page .senso-header, body.senso-mobile-primary-page .senso-site-header { min-height:132px!important; z-index:1000!important; }
+  body.senso-mobile-detail-page::before { content:''; position:fixed; inset:0 0 auto; height:64px; background:#fff; z-index:999; pointer-events:none; }
+  body.senso-mobile-catalogue-detail > header { position:sticky!important; top:0; background:#fff; z-index:1000; }
   .senso-mobile-menu-toggle__lines,.senso-mobile-menu-toggle__lines::before,.senso-mobile-menu-toggle__lines::after { display:block; width:22px; height:1px; background:currentColor; content:""; transition:transform .2s ease,opacity .2s ease; }
   .senso-mobile-menu-toggle__lines { position:relative; margin:auto; }
   .senso-mobile-menu-toggle__lines::before { position:absolute; top:-7px; }
