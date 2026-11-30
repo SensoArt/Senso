@@ -430,7 +430,16 @@ header{position:sticky!important;top:0;z-index:1000}
 .lang-switch .lang-btn{padding-left:2px!important;padding-right:2px!important}
 .lang-switch .lang-btn.active{font-weight:400!important;opacity:.72!important}
 </style>
-<link rel="stylesheet" href="senso-mobile-only.css?v=20261123b">
+<link rel="stylesheet" href="senso-mobile-only.css?v=20261130-final2">
+<style>
+.mobile-home-tagline{display:none}
+@media(max-width:900px){
+body > .hero-panel > header .desktop-home-tagline{display:none!important}
+body > .hero-panel > .mobile-home-tagline{display:block;background:#fff;padding:12px 20px 16px;flex:none}
+body > .home-panel.hero-panel > .mobile-home-tagline .tagline-header{position:static!important;top:auto!important;transform:none!important}
+body.senso-mobile-home-page .hero-panel > header{min-height:132px}
+}
+</style>
 </head>
 
 <body>
@@ -441,7 +450,7 @@ header{position:sticky!important;top:0;z-index:1000}
     <a href="index.html">
       <img src="senso_logo_negro.png" alt="Senso" class="logo-header">
     </a>
-    <span class="tagline-header"><span class="en-home">BARCELONA · INTERNATIONAL</span><span class="es-home hidden">BARCELONA · INTERNACIONAL</span></span>
+    <span class="tagline-header desktop-home-tagline"><span class="en-home">BARCELONA · INTERNATIONAL</span><span class="es-home hidden">BARCELONA · INTERNACIONAL</span></span>
   </div>
 
   <div class="nav-container">
@@ -472,6 +481,7 @@ header{position:sticky!important;top:0;z-index:1000}
     </nav>
   </div>
 </header>
+<div class="mobile-home-tagline"><span class="tagline-header"><span class="en-home">BARCELONA · INTERNATIONAL</span><span class="es-home hidden">BARCELONA · INTERNACIONAL</span></span></div>
 
 <!-- BANNER PROTAGONISTA -->
 <div class="hero-wrapper">
@@ -555,6 +565,6 @@ document.addEventListener('DOMContentLoaded', function(){
 </script>
 
 <script src="senso-analytics.js" defer></script>
-<script src="senso-mobile-only.js?v=20261123b" defer></script>
+<script src="senso-mobile-only.js?v=20261130-final2" defer></script>
 </body>
 </html>
