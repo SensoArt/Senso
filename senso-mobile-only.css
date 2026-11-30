@@ -41,3 +41,13 @@
   .senso-mobile-arrow { display:inline-flex!important; width:18px!important; height:12px!important; flex:0 0 18px; vertical-align:middle; color:#111!important; }
   .senso-mobile-arrow svg { display:block; width:18px; height:12px; stroke:currentColor; }
 }
+
+@media(max-width:900px){
+  body.senso-mobile-home-page .hero-panel > header{position:fixed!important;top:0;left:0;right:0;box-sizing:border-box;min-height:132px;background:#fff;z-index:1000!important}
+  body.senso-mobile-home-page .hero-panel{padding-top:var(--senso-mobile-header-height,132px);box-sizing:border-box}
+  body.senso-mobile-detail-page::before{height:64px;box-shadow:0 -100px 0 100px #fff;clip-path:inset(-100px 0 0)}
+  body.senso-mobile-catalogue-detail > header{position:sticky!important;top:0;background:#fff;box-shadow:0 -100px 0 #fff}
+  body.senso-mobile-primary-page .top-bar,body.senso-mobile-primary-page .senso-header,body.senso-mobile-primary-page .senso-site-header{box-shadow:0 -100px 0 #fff}
+  body.senso-mobile-home-page .hero-panel > header{box-shadow:0 -100px 0 #fff}
+  body.senso-mobile-about-page .top-bar{box-shadow:0 -100px 0 #000}
+}
