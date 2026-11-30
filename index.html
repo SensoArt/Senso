@@ -436,7 +436,7 @@ header{position:sticky!important;top:0;z-index:1000}
 @media(max-width:900px){
 body > .hero-panel > header .desktop-home-tagline{display:none!important}
 body > .hero-panel > .mobile-home-tagline{display:block;background:#fff;padding:12px 20px 16px;flex:none}
-body > .home-panel.hero-panel > .mobile-home-tagline .tagline-header{position:static!important;top:auto!important;transform:none!important}
+body > .home-panel.hero-panel > .mobile-home-tagline .tagline-header{position:static!important;top:auto!important;transform:none!important;display:inline-block!important}
 body.senso-mobile-home-page .hero-panel > header{min-height:132px}
 }
 </style>
@@ -481,7 +481,7 @@ body.senso-mobile-home-page .hero-panel > header{min-height:132px}
     </nav>
   </div>
 </header>
-<div class="mobile-home-tagline"><span class="tagline-header"><span class="en-home">BARCELONA · INTERNATIONAL</span><span class="es-home hidden">BARCELONA · INTERNACIONAL</span></span></div>
+<div class="mobile-home-tagline"></div>
 
 <!-- BANNER PROTAGONISTA -->
 <div class="hero-wrapper">
@@ -541,6 +541,18 @@ body.senso-mobile-home-page .hero-panel > header{min-height:132px}
 </footer>
 
 <script>
+(function(){
+  const tagline=document.querySelector('.desktop-home-tagline');
+  const brand=document.querySelector('.hero-panel > header .brand-container');
+  const slot=document.querySelector('.mobile-home-tagline');
+  const mobile=window.matchMedia('(max-width:900px)');
+  function placeTagline(){
+    const target=mobile.matches?slot:brand;
+    if(tagline.parentNode!==target)target.appendChild(tagline);
+  }
+  placeTagline();
+  mobile.addEventListener('change',placeTagline);
+})();
 function setLang(lang){
   const isSpanish = lang === 'es';
 
