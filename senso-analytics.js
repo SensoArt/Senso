@@ -33,10 +33,31 @@
   const isQa=query.get('senso_qa')==='1'||internalBrowser;
   const pagePath=location.protocol==='file:'?'/'+location.pathname.split('/').pop():location.pathname;
   const path=(pagePath.replace(/\/index\.html$/,'/')||'/').replace(/\/+/g,'/');
+  const routeSlug=value=>value.toLowerCase().replace(/^\/|\/$/g,'').replace(/\.html$/,'');
+  const pageSlug=routeSlug(path);
+  const artistProfiles=new Set([
+    'arantxa-martinez-dugas','carlotta-valentinis','catherine-parra','davide-ciaramella',
+    'davide-disena','lucia-cheves','paolo-agostini','rafael-nuesi','rahim-el',
+    'raul-del-chano','teresa-moreno','valentina-bobbo'
+  ]);
+  const formFunnels=new Map([
+    ['art-consulting',['consulting-form','consulting_enquiry']],
+    ['asesoria-de-arte',['consulting-form','consulting_enquiry']],
+    ['studio',['studio-form','studio_enquiry']],
+    ['catalogue',['artEnquiryForm','artwork_enquiry']],
+    ['contacts',['newsletter-form','newsletter_signup']],
+    ['contacto',['newsletter-form','newsletter_signup']]
+  ]);
+  const commercialRoutes=new Set([
+    'contacts','contacto','art-consulting','asesoria-de-arte','studio','catalogue'
+  ]);
+  const artworkViewRatio=.5;
+  const artworkViewMs=1000;
   const dataLayer=window.dataLayer=window.dataLayer||[];
   const scrollMarks=new Set();
-  let lastForm=null;
-  const successfulForms=new WeakMap();
+  const formVisits=new WeakMap();
+  const formsByBody=new WeakMap();
+  const inFlightForms=new WeakSet();
   let gaLoaded=false;
   let metaLoaded=false;
   let engaged30s=false;
@@ -68,7 +89,7 @@
     const p=path.toLowerCase();
     if(/studio/.test(p)) return 'studio';
     if(/art-consulting|asesoria-de-arte/.test(p)) return 'art_consulting';
-    if(/catalogue|arantxa|carlotta|catherine|ciaramella|disena|lucia|paolo|rafael|raul|valentina/.test(p)) return 'collect_art';
+    if(pageSlug==='catalogue'||artistProfiles.has(pageSlug)) return 'collect_art';
     if(/exhibitions|exposiciones|principium|resonance\.html/.test(p)) return 'exhibitions';
     if(/journal|on-opening|the-need-for-beauty|resonance-journal/.test(p)) return 'journal';
     if(/artists|artistas/.test(p)) return 'artists';
@@ -117,9 +138,8 @@
       const saved=JSON.parse(sessionStorage.getItem(ATTR_KEY)||'{}');
       const campaignHit=incoming.utm_source||incoming.utm_medium||incoming.utm_campaign||incoming.gclid||incoming.fbclid;
       if(!saved.landing_page||campaignHit){
-        const next={...saved,...Object.fromEntries(Object.entries(incoming).filter(([,v])=>v))};
-        sessionStorage.setItem(ATTR_KEY,JSON.stringify(next));
-        return next;
+        sessionStorage.setItem(ATTR_KEY,JSON.stringify(incoming));
+        return incoming;
       }
       return saved;
     }catch(e){return incoming}
@@ -136,12 +156,20 @@
     const medium=(attr.utm_medium||'').toLowerCase();
     const source=(attr.utm_source||'').toLowerCase();
     const campaign=(attr.utm_campaign||'').toLowerCase();
-    if(attr.gclid||/(cpc|ppc|paid_search|search_ads)/.test(medium)) return 'paid_search';
+    const socialSource=/^(?:(?:l|lm|m|www)\.)?(?:ig|fb|instagram|facebook|meta|linkedin|tiktok|pinterest|twitter|x)(?:\.com)?$/.test(source);
+    if(attr.gclid) return 'paid_search';
+    if(/^(?:paid[_ -]?social|social[_ -]?paid)$/.test(medium)||
+      (socialSource&&/^(?:cpc|ppc|paid|retargeting|cpm)$/.test(medium))) return 'paid_social';
+    if(/^(?:paid[_ -]?search|search[_ -]?ads)$/.test(medium)||
+      (/google|bing|duckduckgo|yahoo/.test(source)&&/^(?:cpc|ppc)$/.test(medium))) return 'paid_search';
     if(medium==='referral') return 'referral';
     if(/partner|dmc|agency|referral_partner/.test(medium+' '+source+' '+campaign)) return 'partner_outreach';
     if(/newsletter/.test(medium+' '+source+' '+campaign)) return 'email_newsletter';
     if(/email|outbound|founder_outreach/.test(medium+' '+campaign)) return 'email_outreach';
-    if(/social/.test(medium)||/linkedin|instagram|facebook|meta/.test(source)) return 'organic_social';
+    if(/^(?:organic[_ -]?social|social|social[_ -]?(?:network|media)|sm)$/.test(medium)) return 'organic_social';
+    if(attr.fbclid) return 'unattributed_social';
+    if(socialSource) return medium?'other_campaign':'organic_social';
+    if(/^(?:cpc|ppc|paid|retargeting|cpm)$/.test(medium)) return 'other_campaign';
     if(/referral/.test(medium)) return 'referral';
     if(source&&/google|bing|duckduckgo|yahoo/.test(source)) return 'organic_search';
     try{
@@ -253,11 +281,9 @@
     }
     applyConsent(value);
     if(value.analytics&&!hadAnalytics){
-      window.sensoTrack('senso_section_view',{section:businessArea()});
-      if(businessArea()==='collect_art'&&path!=='/catalogue.html')
-        window.sensoTrack('senso_artist_view',{artist:path.slice(1).replace(/\.html$/,'')});
-      document.dispatchEvent(new Event('senso:consent'));
+      trackPageContext();
     }
+    if(value.analytics!==hadAnalytics) document.dispatchEvent(new Event('senso:consent'));
     hideConsent();
     ensureFooterSettingsLink();
   }
@@ -483,11 +509,6 @@
     });
   }
 
-  function formName(form){
-    if(!form) return 'unknown';
-    return safeText(form.querySelector('input[name="source"]')?.value||form.id||form.getAttribute('name')||'form',80);
-  }
-
   function addHidden(form,name,value){
     if(!form||value==null||value==='') return;
     let input=form.querySelector('input[name="'+CSS.escape(name)+'"]');
@@ -536,15 +557,20 @@
     });
   }
 
-  function formContext(form){
-    const read=name=>safeText(form?.querySelector('[name="'+name+'"]')?.value,120);
+  function formContext(form,body){
+    const read=name=>safeText(body?body.get(name):form.querySelector('[name="'+name+'"]')?.value,120);
+    const artistSlug=artistProfiles.has(pageSlug)?pageSlug:undefined;
+    const formId=formFunnels.get(pageSlug)?.[0]||
+      (artistSlug?'artist-enquiry-form':(form.id||form.getAttribute('name')||'form'));
     const selectedArtwork=read('artwork');
     const artworkParts=selectedArtwork?.split(' — ')||[];
     return clean({
-      form_name:formName(form),
+      form_id:formId,
+      form_name:formId,
       source:read('source'),
       artwork:artworkParts.length===2?artworkParts[0]:selectedArtwork,
       artist:read('artist')||(artworkParts.length===2?artworkParts[1]:undefined),
+      artist_slug:artistSlug,
       request:read('request'),
       interest:read('interest'),
       journey:read('journey'),
@@ -552,57 +578,116 @@
     });
   }
 
-  function conversionType(form,context){
-    if(path==='/contacts.html'||path==='/contacto.html') return 'newsletter_signup';
-    if(path==='/catalogue.html') return 'artwork_enquiry';
-    if(businessArea()==='collect_art'&&path!=='/catalogue.html') return 'artist_enquiry';
-    if(context.interest&&path==='/contact-extra-gold-preview.html'){
-      if(/studio/i.test(context.interest)) return 'studio_enquiry';
-      if(/consulting/i.test(context.interest)) return 'consulting_enquiry';
+  function formVisit(form){
+    let visit=formVisits.get(form);
+    if(!visit){
+      visit={opened:false,started:false,details:{}};
+      formVisits.set(form,visit);
     }
-    if(context.project_type||/art-consulting|asesoria-de-arte/.test(path)) return 'consulting_enquiry';
-    if(/studio/.test(path)) return 'studio_enquiry';
+    return visit;
+  }
+
+  function trackFormStage(visit,stage,context){
+    if(visit[stage]||(isProduction&&!isQa&&!canAnalytics())) return;
+    visit[stage]=true;
+    window.sensoTrack(stage==='opened'?'senso_form_open':'senso_form_start',context);
+  }
+
+  function openForm(form,details,isModal=false){
+    if(!form) return;
+    if(isModal) formVisits.delete(form);
+    const visit=formVisit(form);
+    visit.details=details;
+    trackFormStage(visit,'opened',{...formContext(form),...details});
+  }
+
+  function startForm(visit,context){
+    trackFormStage(visit,'opened',context);
+    trackFormStage(visit,'started',context);
+  }
+
+  function conversionType(){
+    const type=formFunnels.get(pageSlug)?.[1];
+    if(type) return type;
+    if(artistProfiles.has(pageSlug)) return 'artist_enquiry';
     return 'general_contact';
   }
 
   document.addEventListener('focusin',event=>{
     const form=event.target?.closest?.('form');
-    if(!form||form.dataset.sensoStarted==='1'||!event.target.matches('input,select,textarea')) return;
-    form.dataset.sensoStarted='1';
-    window.sensoTrack('senso_form_start',formContext(form));
+    if(!form||!event.target.matches('input:not([type="hidden"]),select,textarea')) return;
+    const visit=formVisit(form);
+    startForm(visit,{...visit.details,...formContext(form)});
   },true);
 
   document.addEventListener('submit',event=>{
-    const form=event.target;
-    lastForm={form,...formContext(form),area:businessArea(),time:Date.now()};
-    window.sensoTrack('senso_form_submit_attempt',lastForm);
+    if(!inFlightForms.has(event.target)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
   },true);
 
   const nativeFetch=window.fetch?.bind(window);
-  if(nativeFetch){
-    window.fetch=async (...args)=>{
-      const response=await nativeFetch(...args);
+  if(nativeFetch&&window.FormData){
+    const NativeFormData=window.FormData;
+    // Keep the link on the exact body returned to the page's AJAX handler.
+    window.FormData=class FormData extends NativeFormData{
+      constructor(...args){
+        super(...args);
+        if(args[0] instanceof HTMLFormElement) formsByBody.set(this,args[0]);
+      }
+    };
+
+    window.fetch=async (resource,options)=>{
+      const body=options?.body;
+      const form=formsByBody.get(body);
+      if(!form||options.method?.toUpperCase()!=='POST') return nativeFetch(resource,options);
+      const url=new URL(resource,location.href);
+      if(url.origin!=='https://formspree.io'||!url.pathname.startsWith('/f/')) return nativeFetch(resource,options);
+      if(inFlightForms.has(form)) throw new Error('Form submission already in flight');
+
+      inFlightForms.add(form);
+      const visit=formVisit(form);
       try{
-        const req=args[0],opts=args[1]||{};
-        const url=typeof req==='string'?req:req?.url||'';
-        const method=(opts.method||req?.method||'GET').toUpperCase();
-        if(response.ok&&method==='POST'&&/formspree\.io\/f\//i.test(url)){
-          const recent=lastForm&&Date.now()-lastForm.time<15000?lastForm:null;
-          const form=recent?.form;
-          if(form){
-            const context=formContext(form);
-            const key=JSON.stringify(context);
-            const previous=successfulForms.get(form);
-            if(!previous||previous.key!==key||Date.now()-previous.time>10000){
-              successfulForms.set(form,{key,time:Date.now()});
-              const type=conversionType(form,context);
-              window.sensoTrack(type,{...context,conversion_type:type,service:recent.area});
-            }
+        let context;
+        try{
+          context={...visit.details,...formContext(form,body)};
+          startForm(visit,context);
+          window.sensoTrack('senso_form_submit_attempt',context);
+        }catch(e){}
+        const response=await nativeFetch(resource,options);
+        if(response.ok){
+          if(formVisits.get(form)===visit) formVisits.delete(form);
+          if(context){
+            try{
+              const type=conversionType();
+              window.sensoTrack(type,{...context,conversion_type:type,service:businessArea()});
+            }catch(e){}
           }
         }
-      }catch(e){}
-      return response;
+        return response;
+      }finally{
+        inFlightForms.delete(form);
+      }
     };
+  }
+
+  function artworkContext(card){
+    const image=card?.querySelector('img')?.getAttribute('src')||'';
+    const assetName=image.split(/[?#]/)[0].split('/').pop();
+    return {
+      artwork_id:assetName?.toLowerCase().replace(/[^a-z0-9._-]+/g,'-').slice(0,100),
+      artwork:safeText(card?.querySelector('.title')?.textContent,120),
+      artist:safeText(card?.querySelector('.artist')?.textContent,120)
+    };
+  }
+
+  function ctaLocation(element){
+    if(element.closest('nav,header')) return 'navigation';
+    if(element.closest('footer')) return 'footer';
+    if(element.closest('#revenue-router')) return 'primary';
+    if(element.closest('.hero')) return 'hero';
+    if(element.closest('[role="dialog"]')) return 'form';
+    return 'content';
   }
 
   document.addEventListener('click',event=>{
@@ -610,35 +695,35 @@
     if(!el) return;
     const href=el.tagName==='A'?(el.getAttribute('href')||''):'';
     const label=safeText(el.dataset.interest||el.getAttribute('aria-label')||el.textContent,120);
+    const cta_location=ctaLocation(el);
 
     if(/^mailto:/i.test(href)){
-      window.sensoTrack('senso_contact_click',{channel:'email',label});return;
+      window.sensoTrack('senso_contact_click',{channel:'email',label,cta_location});return;
     }
     if(/^tel:/i.test(href)){
-      window.sensoTrack('senso_contact_click',{channel:'phone',label});return;
+      window.sensoTrack('senso_contact_click',{channel:'phone',label,cta_location});return;
     }
     if(/wa\.me|whatsapp\.com/i.test(href)){
-      window.sensoTrack('senso_contact_click',{channel:'whatsapp',label});return;
+      window.sensoTrack('senso_contact_click',{channel:'whatsapp',label,cta_location});return;
     }
     if(/instagram\.com|linkedin\.com/i.test(href)){
       window.sensoTrack('senso_social_click',{network:/instagram/i.test(href)?'instagram':'linkedin',label});return;
     }
     if(el.matches('[data-open-drawer]')){
-      window.sensoTrack('senso_studio_interest',{interest:safeText(el.dataset.interest||label,120),journey:safeText(el.dataset.mode,60)});
-      window.sensoTrack('senso_form_open',{form_name:'studio-form'});return;
+      const details={interest:safeText(el.dataset.interest||label,120),journey:safeText(el.dataset.mode,60),cta_location};
+      window.sensoTrack('senso_studio_interest',details);
+      openForm(document.getElementById('studio-form'),details,true);
+      return;
     }
     if(el.dataset.sensoIntent){
-      window.sensoTrack('senso_commercial_intent',{intent:safeText(el.dataset.sensoIntent,80),label});return;
+      window.sensoTrack('senso_commercial_intent',{intent:safeText(el.dataset.sensoIntent,80),label,cta_location});return;
     }
     if(el.matches('.oldmail')){
-      const work=el.closest('.work');
-      const artwork={
-        artwork:safeText(work?.querySelector('.title')?.textContent,120),
-        artist:safeText(work?.querySelector('.artist')?.textContent,120)
-      };
+      const artwork={...artworkContext(el.closest('.work')),cta_location};
       window.sensoTrack('senso_artwork_click',artwork);
       window.sensoTrack('senso_artwork_enquiry_open',artwork);
-      window.sensoTrack('senso_form_open',{form_name:'artEnquiryForm'});return;
+      openForm(document.getElementById('artEnquiryForm'),artwork,true);
+      return;
     }
     if(el.matches('[data-set-lang],[data-legal-lang],.lang-btn,[data-lang-btn],#btn-en,#btn-es')){
       const selected=el.dataset.setLang||el.dataset.langBtn||safeText(el.textContent,8);
@@ -650,24 +735,29 @@
       },0);
       return;
     }
-    if(href&&/^(https?:)?\/\//i.test(href)){
-      try{
-        const u=new URL(href,location.href);
-        if(u.hostname!==location.hostname){
-          window.sensoTrack('senso_outbound_click',{target:u.hostname,label});return;
-        }
-      }catch(e){}
-    }
-    if(href&&!/^#|^javascript:/i.test(href)){
-      const commercial=/(?:contacts|contacto|art-consulting|asesoria-de-arte|studio|catalogue)\.html/i.test(href);
-      if(/(?:arantxa|carlotta|catherine|ciaramella|disena|lucia|paolo|rafael|raul|valentina)[^/]*\.html/i.test(href)){
-        window.sensoTrack('senso_artist_click',{target:safeText(href,120)});
+    if(!href||/^javascript:/i.test(href)) return;
+    try{
+      const url=new URL(href,location.href);
+      if(url.hostname!==location.hostname&&/^(https?:)?\/\//i.test(href)){
+        window.sensoTrack('senso_outbound_click',{target:url.hostname,label});
         return;
       }
-      window.sensoTrack(commercial?'senso_commercial_click':'senso_internal_link_click',{
-        target:safeText(href,180),label
-      });
-    }
+      const destination=routeSlug(url.pathname);
+      if(destination===pageSlug&&url.hash==='#contact'&&conversionType()==='consulting_enquiry'){
+        openForm(document.getElementById('consulting-form'),{cta_location});
+        return;
+      }
+      if(href.startsWith('#')) return;
+      if(artistProfiles.has(destination)){
+        window.sensoTrack('senso_artist_click',{target:safeText(url.pathname,120),artist:destination,artist_slug:destination});
+        return;
+      }
+      if(commercialRoutes.has(destination)){
+        window.sensoTrack('senso_commercial_click',{target:safeText(url.pathname,180),label,cta_location});
+        return;
+      }
+      window.sensoTrack('senso_internal_link_click',{target:safeText(href,180),label});
+    }catch(e){}
   },true);
 
   function maybeQualifiedVisit(){
@@ -692,6 +782,47 @@
     });
   }
 
+  function trackPageContext(){
+    window.sensoTrack('senso_section_view',{section:businessArea()});
+    if(artistProfiles.has(pageSlug)){
+      window.sensoTrack('senso_artist_view',{artist:pageSlug,artist_slug:pageSlug});
+    }
+  }
+
+  function observeArtworkViews(){
+    const seen=new Set();
+    const pending=new Map();
+    const visible=new Set();
+    function updateView(card){
+      const artwork_id=artworkContext(card).artwork_id;
+      if(!artwork_id||seen.has(artwork_id)) return;
+      if(!visible.has(card)||document.visibilityState!=='visible'||(isProduction&&!canAnalytics())){
+        clearTimeout(pending.get(card));
+        pending.delete(card);
+        return;
+      }
+      if(pending.has(card)) return;
+      pending.set(card,setTimeout(()=>{
+        pending.delete(card);
+        if(seen.has(artwork_id)||!visible.has(card)||document.visibilityState!=='visible'||
+          (isProduction&&!canAnalytics())) return;
+        seen.add(artwork_id);
+        window.sensoTrack('senso_artwork_view',artworkContext(card));
+      },artworkViewMs));
+    }
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(({target,isIntersecting,intersectionRatio})=>{
+        if(isIntersecting&&intersectionRatio>=artworkViewRatio) visible.add(target);
+        else visible.delete(target);
+        updateView(target);
+      });
+    },{threshold:artworkViewRatio});
+    document.querySelectorAll('.work').forEach(card=>observer.observe(card));
+    const refresh=()=>visible.forEach(updateView);
+    document.addEventListener('visibilitychange',refresh);
+    document.addEventListener('senso:consent',refresh);
+  }
+
   function boot(){
     enrichForms();
     decorateInternalCampaignLinks();
@@ -700,26 +831,8 @@
     ensureFooterSettingsLink();
     if(consent) applyConsent(consent);
     else showConsent(false);
-    window.sensoTrack('senso_section_view',{section:businessArea()});
-    if(businessArea()==='collect_art'&&path!=='/catalogue.html')
-      window.sensoTrack('senso_artist_view',{artist:path.slice(1).replace(/\.html$/,'')});
-    if(path==='/catalogue.html'&&'IntersectionObserver' in window){
-      const seen=new WeakSet();
-      const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
-        if(!entry.isIntersecting||seen.has(entry.target)) return;
-        if(isProduction&&!canAnalytics()) return;
-        seen.add(entry.target);
-        window.sensoTrack('senso_artwork_view',{
-          artwork:safeText(entry.target.querySelector('.title')?.textContent,120),
-          artist:safeText(entry.target.querySelector('.artist')?.textContent,120)
-        });
-      }),{threshold:.5});
-      const cards=document.querySelectorAll('.work');
-      cards.forEach(card=>observer.observe(card));
-      document.addEventListener('senso:consent',()=>cards.forEach(card=>{
-        if(!seen.has(card)){observer.unobserve(card);observer.observe(card)}
-      }));
-    }
+    trackPageContext();
+    if(pageSlug==='catalogue'&&'IntersectionObserver' in window) observeArtworkViews();
     addEventListener('scroll',onScroll,{passive:true});
     document.querySelector('.artist-scroll-region')?.addEventListener('scroll',onScroll,{passive:true});
     document.addEventListener('senso:consent',maybeQualifiedVisit);
