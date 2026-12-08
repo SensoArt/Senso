@@ -55,8 +55,8 @@ jobs:
                   console.log('PASS language, canonical, project, WhatsApp, viewport',width,lang);
                 }
                 await p.goto(base+'asesoria-de-arte.html');
-                const compare=p.locator('.compare button[data-target]').first();
-                if(await compare.count()){await compare.click();assert.equal(await compare.getAttribute('aria-pressed'),'true');}
+                const compare=p.locator('.compare button[data-target][data-show="after"]:visible').first();
+                if(width>700){await p.locator('[data-open-comparison="private"]').click();await p.locator('#compare-lightbox').waitFor({state:'visible'});await p.locator('#compare-lightbox .compare-lightbox-close').click();await p.locator('#compare-lightbox').waitFor({state:'hidden'});}else{await compare.click();assert.equal(await compare.getAttribute('aria-pressed'),'true');}
                 const form=p.locator('#consulting-form');
                 assert.equal(await form.evaluate(f=>f.checkValidity()),false);
                 await p.locator('#project-type').selectOption('hospitality');
