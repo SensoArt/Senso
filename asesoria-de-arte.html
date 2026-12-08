@@ -305,14 +305,31 @@ body.compare-lightbox-open{overflow:hidden}
     document.getElementById('form-language').value=current;const wa=document.getElementById('consulting-whatsapp');if(wa)wa.href=wa.dataset[current==='es'?'waEs':'waEn'];
     try{localStorage.setItem('senso_lang',current)}catch(error){}
   }
-  document.querySelectorAll('[data-set-lang]').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.setLang;if(target==='es')return;try{localStorage.setItem('senso_lang',target)}catch(error){}location.assign((target==='es'?'asesoria-de-arte.html':'art-consulting.html')+location.search+location.hash);}));
-  document.querySelectorAll('.compare button').forEach(button=>button.addEventListener('click',()=>{
+  const draftKey='senso_consulting_language_transfer';
+  const draftFields=['project_type','name','email','location','decision_date','message'];
+  document.querySelectorAll('[data-set-lang]').forEach(button=>button.addEventListener('click',()=>{
+    const target=button.dataset.setLang;if(target==='es')return;
+    const form=document.getElementById('consulting-form');
+    const values=Object.fromEntries(draftFields.filter(key=>form.elements.namedItem(key)).map(key=>[key,form.elements.namedItem(key).value]));
+    try{sessionStorage.setItem(draftKey,JSON.stringify({target,at:Date.now(),values}));localStorage.setItem('senso_lang',target)}catch(error){if(Object.entries(values).some(([key,value])=>key!=='project_type'&&value))return;}
+    location.assign((target==='es'?'asesoria-de-arte.html':'art-consulting.html')+location.search+location.hash);
+  }));
+  document.querySelectorAll('.compare button[data-target]').forEach(button=>button.addEventListener('click',()=>{
     const frame=document.querySelector('[data-compare="'+button.dataset.target+'"]');
     frame.querySelectorAll('img').forEach(image=>{image.hidden=image.dataset.state!==button.dataset.show});
     button.parentElement.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
   }));
   let initial='es';
   setLanguage(initial);
+  window.addEventListener('DOMContentLoaded',()=>{
+    try{
+      const raw=sessionStorage.getItem(draftKey);sessionStorage.removeItem(draftKey);
+      const draft=JSON.parse(raw||'null');
+      if(!draft||draft.target!==initial||Date.now()-draft.at>30000)return;
+      const form=document.getElementById('consulting-form');
+      draftFields.forEach(key=>{const field=form.elements.namedItem(key);if(field&&typeof draft.values[key]==='string')field.value=draft.values[key]});
+    }catch(error){}
+  });
 
   const lightbox=document.getElementById('compare-lightbox');
   const lightboxImage=document.getElementById('compare-lightbox-image');
