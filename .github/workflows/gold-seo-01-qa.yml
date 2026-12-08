@@ -50,9 +50,12 @@ jobs:
                   assert.equal(await p.locator('link[hreflang]').count(),3);
                   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
                   assert.ok((await p.locator('#consulting-whatsapp').getAttribute('href')).includes(lang==='es'?'Hola':'Hello'));
-                  await p.locator('[data-set-lang="'+(lang==='es'?'en':'es')+'"]').click();
+                  await p.locator('#name').fill('Synthetic language QA');
+                await p.locator('[data-set-lang="'+(lang==='es'?'en':'es')+'"]').click();
                   await p.waitForURL('**/'+(lang==='es'?'art-consulting.html':'asesoria-de-arte.html')+'?project=hospitality#contact');
-                  console.log('PASS language, canonical, project, WhatsApp, viewport',width,lang);
+                  assert.equal(await p.locator('#name').inputValue(),'Synthetic language QA');
+                assert.equal(await p.evaluate(()=>sessionStorage.getItem('senso_consulting_language_transfer')),null);
+                console.log('PASS language, canonical, project, WhatsApp, viewport and draft transfer',width,lang);
                 }
                 await p.goto(base+'asesoria-de-arte.html');
                 const compare=p.locator('.compare button[data-target][data-show="after"]:visible').first();
