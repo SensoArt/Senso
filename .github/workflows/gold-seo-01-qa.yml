@@ -74,7 +74,48 @@ jobs:
                 console.log('PASS comparison, required fields, mocked error and success',width);
                 await ctx.close();
               }
-            }finally{await browser.close();}
+                      for(const lang of ['en','es']){
+                const ctx=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
+                const external=[];
+                await ctx.route('**/*',async r=>{
+                  const u=new URL(r.request().url());
+                  if(u.hostname==='senso-art.com'){
+                    const response=await r.fetch({url:'http://127.0.0.1:8765'+u.pathname+u.search,maxRedirects:0});
+                    return r.fulfill({response});
+                  }
+                  external.push(u.hostname);
+                  if(u.hostname==='formspree.io')return r.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:'{}'});
+                  return r.abort();
+                });
+                const p=await ctx.newPage();
+                await p.goto('https://senso-art.com/'+(lang==='en'?'art-consulting.html':'asesoria-de-arte.html')+'?utm_source=qa');
+                await p.locator('[data-sc="reject"]').click();
+                const events=()=>p.evaluate(()=>window.dataLayer.map(x=>Array.from(x)));
+                const tracking=()=>external.filter(x=>/googletagmanager|google-analytics|facebook/.test(x));
+                assert.equal(tracking().length,0);
+                await p.evaluate(()=>window.sensoTrack('consulting_enquiry'));
+                assert.equal((await events()).filter(x=>x[0]==='event'&&x[1]==='consulting_enquiry').length,0);
+                await p.evaluate(()=>localStorage.removeItem('senso_consent_v1'));
+                await p.reload();
+                await p.locator('[data-sc="settings"]').click();
+                await p.locator('[data-sc-option="analytics"]').check();
+                await p.locator('[data-sc-option="marketing"]').uncheck();
+                await p.locator('[data-sc="save"]').click();
+                await p.locator('#project-type').selectOption('hospitality');
+                await p.locator('#name').fill('Synthetic QA');
+                await p.locator('#email').fill('qa@example.invalid');
+                await p.locator('#location').fill('QA');
+                await p.locator('#consulting-form button[type=submit]').click();
+                await p.waitForFunction(()=>window.dataLayer.some(x=>x[0]==='event'&&x[1]==='consulting_enquiry'));
+                const conversion=(await events()).filter(x=>x[0]==='event'&&x[1]==='consulting_enquiry');
+                assert.equal(conversion.length,1);
+                assert.equal(conversion[0][2].language,lang);
+                assert.equal(conversion[0][2].utm_source,'qa');
+                assert.equal(external.filter(x=>/facebook/.test(x)).length,0);
+                console.log('PASS denied consent, analytics-only consent, simulated conversion and attribution',lang);
+                await ctx.close();
+              }
+          }finally{await browser.close();}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
           node /tmp/senso-qa/check.cjs
