@@ -118,6 +118,14 @@ jobs:
                 console.log('PASS denied consent, analytics-only consent, simulated conversion and attribution',lang);
                 await ctx.close();
               }
+              const fs=require('node:fs');
+              for(const file of ['index.html','about.html','artists.html','studio.html','catalogue.html','exhibitions.html','journal.html']){
+                const html=fs.readFileSync(file,'utf8');
+                assert.match(html,/href="asesoria-de-arte\.html"[^>]*>\s*Asesoría de Arte\s*<\/a>/);
+                assert.doesNotMatch(html,/href="art-consulting\.html"[^>]*>\s*Asesoría de Arte\s*<\/a>/);
+              }
+              assert.match(fs.readFileSync('index.html','utf8'),/<title>Senso \| Contemporary Art Expression<\/title>/);
+              console.log('PASS Spanish navigation on seven pages and preserved home title');
           }finally{await browser.close();}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
