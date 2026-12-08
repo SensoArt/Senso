@@ -1,0 +1,78 @@
+name: GOLD SEO 01 isolated QA
+on:
+  push:
+    branches: [seo/gold-01-bilingual-20261208]
+    paths: ['.github/workflows/gold-seo-01-qa.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix /tmp/senso-qa --no-audit --no-fund playwright@1.51.1
+      - run: /tmp/senso-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Isolated browser checks
+        shell: bash
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/senso-http.log 2>&1 &
+          cat > /tmp/senso-qa/check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch();
+            try {
+              for(const width of [1440,390]){
+                const ctx=await browser.newContext({viewport:{width,height:900}});
+                let posts=0, fail=false;
+                await ctx.route('**/*',async r=>{
+                  const u=new URL(r.request().url());
+                  if(u.hostname==='127.0.0.1')return r.continue();
+                  if(u.hostname==='formspree.io'){posts++;return r.fulfill({status:fail?500:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:'{}'});}
+                  return r.abort();
+                });
+                const p=await ctx.newPage(),errors=[];
+                p.on('pageerror',e=>errors.push(e.message));
+                const base='http://127.0.0.1:8765/';
+                for(const [lang,path] of [['en','art-consulting.html'],['es','asesoria-de-arte.html']]){
+                  await p.goto(base+path+'?project=hospitality#contact');
+                  assert.equal(await p.locator('html').getAttribute('lang'),lang);
+                  assert.equal(await p.locator('h1 .lang:visible').count(),1);
+                  assert.equal(await p.locator('#project-type').inputValue(),'hospitality');
+                  assert.equal(await p.locator('#form-language').inputValue(),lang);
+                  assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://senso-art.com/'+path);
+                  assert.equal(await p.locator('link[hreflang]').count(),3);
+                  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
+                  assert.ok((await p.locator('#consulting-whatsapp').getAttribute('href')).includes(lang==='es'?'Hola':'Hello'));
+                  await p.locator('[data-set-lang="'+(lang==='es'?'en':'es')+'"]').click();
+                  await p.waitForURL('**/'+(lang==='es'?'art-consulting.html':'asesoria-de-arte.html')+'?project=hospitality#contact');
+                  console.log('PASS language, canonical, project, WhatsApp, viewport',width,lang);
+                }
+                await p.goto(base+'asesoria-de-arte.html');
+                const compare=p.locator('.compare button[data-target]').first();
+                if(await compare.count()){await compare.click();assert.equal(await compare.getAttribute('aria-pressed'),'true');}
+                const form=p.locator('#consulting-form');
+                assert.equal(await form.evaluate(f=>f.checkValidity()),false);
+                await p.locator('#project-type').selectOption('hospitality');
+                await p.locator('#name').fill('Synthetic QA');
+                await p.locator('#email').fill('qa@example.invalid');
+                await p.locator('#location').fill('QA');
+                fail=true;
+                await form.locator('button[type=submit]').click();
+                await p.locator('.web01-form-status').filter({hasText:'No hemos podido'}).waitFor();
+                fail=false;
+                await form.locator('button[type=submit]').click();
+                await p.locator('.web01-form-status').filter({hasText:'Gracias'}).waitFor();
+                assert.equal(posts,2);
+                assert.deepEqual(errors,[]);
+                console.log('PASS comparison, required fields, mocked error and success',width);
+                await ctx.close();
+              }
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/senso-qa/check.cjs
