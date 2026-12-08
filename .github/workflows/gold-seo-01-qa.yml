@@ -17,7 +17,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --prefix /tmp/senso-qa --no-audit --no-fund playwright@1.51.1
-      - run: /tmp/senso-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Use preinstalled Chrome
+        run: google-chrome --version && echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
       - name: Isolated browser checks
         shell: bash
         run: |
@@ -26,7 +27,7 @@ jobs:
           const {chromium}=require('playwright');
           const assert=require('node:assert/strict');
           (async()=>{
-            const browser=await chromium.launch();
+            const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
             try {
               for(const width of [1440,390]){
                 const ctx=await browser.newContext({viewport:{width,height:900}});
