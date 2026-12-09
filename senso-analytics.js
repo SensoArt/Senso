@@ -44,12 +44,14 @@
     ['art-consulting',['consulting-form','consulting_enquiry']],
     ['asesoria-de-arte',['consulting-form','consulting_enquiry']],
     ['studio',['studio-form','studio_enquiry']],
+    ['studio-project-la-ache',['studio-form','studio_enquiry']],
+    ['studio-proyecto-la-ache',['studio-form','studio_enquiry']],
     ['catalogue',['artEnquiryForm','artwork_enquiry']],
     ['contacts',['newsletter-form','newsletter_signup']],
     ['contacto',['newsletter-form','newsletter_signup']]
   ]);
   const commercialRoutes=new Set([
-    'contacts','contacto','art-consulting','asesoria-de-arte','studio','catalogue'
+    'contacts','contacto','art-consulting','asesoria-de-arte','studio','catalogue','studio-project-la-ache','studio-proyecto-la-ache'
   ]);
   const artworkViewRatio=.5;
   const artworkViewMs=1000;
