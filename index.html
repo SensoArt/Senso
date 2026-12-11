@@ -440,6 +440,10 @@ body > .home-panel.hero-panel > .mobile-home-tagline .tagline-header{position:st
 body.senso-mobile-home-page .hero-panel > header{min-height:132px}
 }
 </style>
+<style>
+.monthly-works{max-width:1500px;margin:0 auto;padding:75px 50px;display:flex;flex-direction:column;justify-content:center;gap:32px;min-height:100svh}.monthly-heading h2{font-family:'BehindTheNineties',Georgia,serif;font-weight:normal;font-size:clamp(2rem,4vw,3.8rem);line-height:1.05;margin:12px 0 0}.monthly-date{font-size:.68rem;letter-spacing:2px;margin:0}.monthly-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;align-items:start}.monthly-work{color:#111;text-decoration:none;min-width:0;display:block}.monthly-work img{width:100%;aspect-ratio:3/4;object-fit:contain;display:block;margin-bottom:12px}.monthly-artist,.monthly-title{display:block;font-size:.85rem;line-height:1.5}.monthly-title{font-style:italic}.monthly-link{align-self:flex-start;color:#111;text-decoration:none;text-transform:uppercase;font-size:.68rem;letter-spacing:2px;border-bottom:1px solid #111;padding-bottom:5px}.monthly-work:focus-visible,.monthly-link:focus-visible{outline:2px solid #111;outline-offset:4px}@media(max-width:900px){.monthly-works{padding:60px 20px;min-height:auto;gap:24px}.monthly-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-bottom:12px}.monthly-work{flex:0 0 76%;scroll-snap-align:start}.monthly-heading h2{font-size:2.3rem}}
+</style>
+<meta name="robots" content="noindex,nofollow">
 </head>
 
 <body>
@@ -509,17 +513,15 @@ body.senso-mobile-home-page .hero-panel > header{min-height:132px}
   </article>
 </section>
 
-<!-- SEZIONE NEXT EXHIBITION -->
-<section class="exhibition-container home-panel">
-  <div class="exhibition-title-side" id="next-exhibition-label">
-    Last Exhibition :
-  </div>
-
-  <div class="exhibition-flyer-side">
-    <a href="resonance.html" class="flyer-link">
-      <img src="RESonance — Flyer Concepts (1).png" alt="RESonance Exhibition Flyer" class="flyer-img">
-    </a>
-  </div>
+<!-- Monthly selection -->
+<section class="monthly-works home-panel" id="selected-works">
+<div class="monthly-heading"><p class="monthly-date"><span class="en-home">DECEMBER 2026</span><span class="es-home hidden">DICIEMBRE 2026</span></p><h2><span class="en-home">selected works of the month</span><span class="es-home hidden">obras seleccionadas del mes</span></h2></div>
+<div class="monthly-grid"><a class="monthly-work" href="catalogue.html"><img src="fotos_obras/rahim_uomo.png" alt="Rahim EL" loading="lazy" decoding="async"><span class="monthly-artist">Rahim EL</span></a>
+<a class="monthly-work" href="catalogue.html"><img src="fotos_obras/rahim_vaso_blu.jpg" alt="Rahim EL" loading="lazy" decoding="async"><span class="monthly-artist">Rahim EL</span></a>
+<a class="monthly-work" href="catalogue.html"><img src="fotos_obras/rustynails.png" alt="Paolo Agostini — Rusty Nails" loading="lazy" decoding="async"><span class="monthly-artist">Paolo Agostini</span><span class="monthly-title">Rusty Nails</span></a>
+<a class="monthly-work" href="catalogue.html"><img src="fotos_obras/parra.png" alt="Catherine Parra" loading="lazy" decoding="async"><span class="monthly-artist">Catherine Parra</span></a>
+<a class="monthly-work" href="catalogue.html"><img src="fotos_obras/rahim_donna.png" alt="Rahim EL" loading="lazy" decoding="async"><span class="monthly-artist">Rahim EL</span></a></div>
+<a class="monthly-link" href="catalogue.html"><span class="en-home">Explore the gallery →</span><span class="es-home hidden">Descubrir la galería →</span></a>
 </section>
 
 <!-- FOOTER -->
@@ -562,7 +564,6 @@ function setLang(lang){
   document.getElementById('btn-en').classList.toggle('active', !isSpanish);
   document.getElementById('btn-es').classList.toggle('active', isSpanish);
 
-  document.getElementById('next-exhibition-label').textContent = isSpanish ? 'Última Exposición :' : 'Last Exhibition :';
   document.querySelectorAll('.en-home').forEach(el=>el.classList.toggle('hidden',isSpanish));
   document.querySelectorAll('.es-home').forEach(el=>el.classList.toggle('hidden',!isSpanish));
 
