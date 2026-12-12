@@ -462,6 +462,7 @@ body.modal-open{position:fixed;width:100%;overflow:hidden}
 .modal-language{position:absolute;top:25px;left:25px;z-index:3;display:flex;align-items:center;gap:4px;font-size:.65rem;letter-spacing:2px;color:#777}.modal .modal-language .lang-btn{font-family:inherit;font-size:.65rem;letter-spacing:2px;border:0;background:none;color:#666;opacity:.4;padding:0 2px;margin:0;cursor:pointer;min-height:32px}.modal .modal-language .lang-btn.active{opacity:.72;font-weight:400}.modal .modal-language .lang-btn:hover{opacity:1}@media(max-width:900px){.modal-language{top:max(14px,env(safe-area-inset-top));left:18px}}
 .modal .modal-top-controls{position:absolute;top:25px;right:25px;z-index:10;display:flex;align-items:center;gap:24px;background:#fff}.modal .modal-top-controls .modal-language{position:static;display:flex!important;visibility:visible!important;opacity:1!important;gap:4px}.modal .modal-top-controls .lang-btn{color:#222;opacity:.65}.modal .modal-top-controls .lang-btn.active{opacity:1!important}.modal .modal-top-controls .close{position:static;margin:0;min-height:32px;white-space:nowrap;padding:0;border-bottom:1px solid #222}@media(max-width:900px){.modal .modal-top-controls{top:max(14px,env(safe-area-inset-top));right:18px;gap:20px}}
 #artModal .eyebrow{font-size:.68rem;letter-spacing:4px;text-transform:uppercase;opacity:.5}#artModal [hidden]{display:none!important}#artModal .modal-language{top:auto;right:auto;margin:0}#artModal .modal-top-controls{top:25px;right:25px} @media(max-width:900px){#artModal .modal-top-controls{top:max(14px,env(safe-area-inset-top));right:18px}}</style>
+<style>#artModal .monthly-modal-artist{font-size:.95rem;margin-top:18px}#artModal #artTitle{margin:8px 0 10px}#artModal .monthly-modal-details{font-size:.88rem;line-height:1.55;margin:0 0 22px}</style>
 </head>
 
 <body>
@@ -597,13 +598,16 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <script src="senso-analytics.js" defer></script>
 <script src="senso-mobile-only.js?v=20261130-final2" defer></script>
-<div class="modal" id="artModal" role="dialog" aria-modal="true" aria-labelledby="artTitle" aria-hidden="true"><div class="modal-top-controls"><div class="modal-language lang-switch" role="group" aria-label="Language"><button type="button" class="lang-btn active" data-set-lang="en" aria-pressed="true">EN</button><span aria-hidden="true"> | </span><button type="button" class="lang-btn" data-set-lang="es" aria-pressed="false">ES</button></div><button class="close" type="button" onclick="closeArt()" data-en="Close ×" data-es="Cerrar ×">Close ×</button></div><div class="modal-box"><div class="modal-scroll"><div class="eyebrow" data-en="Artwork enquiry" data-es="Consulta sobre una obra">Artwork enquiry</div><h2 id="artTitle">Ask about this work.</h2><form id="artEnquiryForm" action="https://formspree.io/f/mgorwree" method="POST"><input type="hidden" name="artwork" id="artworkField"><input type="hidden" name="source" value="Home — Selected Works of the Month"><label data-en="Name" data-es="Nombre">Name</label><input name="name" required><label data-en="Email" data-es="Correo electrónico">Email</label><input type="email" name="email" required><label data-en="How can we help?" data-es="¿Cómo podemos ayudarte?">How can we help?</label><select name="request" required><option value="Price and availability" data-en="Price & availability" data-es="Precio y disponibilidad">Price & availability</option><option value="Further images | video" data-en="Further images | video" data-es="Más imágenes o vídeo">Further images | video</option><option value="Private viewing" data-en="Private viewing in Barcelona" data-es="Visita privada en Barcelona">Private viewing in Barcelona</option></select><label data-en="Message" data-es="Mensaje">Message</label><textarea name="message" rows="2"></textarea></form></div><div class="modal-footer"><button type="submit" form="artEnquiryForm" data-en="Send enquiry →" data-es="Enviar consulta →">Send enquiry →</button></div></div></div><script>
+<div class="modal" id="artModal" role="dialog" aria-modal="true" aria-labelledby="artTitle" aria-hidden="true"><div class="modal-top-controls"><div class="modal-language lang-switch" role="group" aria-label="Language"><button type="button" class="lang-btn active" data-set-lang="en" aria-pressed="true">EN</button><span aria-hidden="true"> | </span><button type="button" class="lang-btn" data-set-lang="es" aria-pressed="false">ES</button></div><button class="close" type="button" onclick="closeArt()" data-en="Close ×" data-es="Cerrar ×">Close ×</button></div><div class="modal-box"><div class="modal-scroll"><div class="eyebrow" data-en="Artwork enquiry" data-es="Consulta sobre una obra">Artwork enquiry</div><div id="artArtist" class="monthly-modal-artist"></div><h2 id="artTitle">Ask about this work.</h2><p id="artDetails" class="monthly-modal-details"></p><form id="artEnquiryForm" action="https://formspree.io/f/mgorwree" method="POST"><input type="hidden" name="artwork" id="artworkField"><input type="hidden" name="source" value="Home — Selected Works of the Month"><label data-en="Name" data-es="Nombre">Name</label><input name="name" required><label data-en="Email" data-es="Correo electrónico">Email</label><input type="email" name="email" required><label data-en="How can we help?" data-es="¿Cómo podemos ayudarte?">How can we help?</label><select name="request" required><option value="Price and availability" data-en="Price & availability" data-es="Precio y disponibilidad">Price & availability</option><option value="Further images | video" data-en="Further images | video" data-es="Más imágenes o vídeo">Further images | video</option><option value="Private viewing" data-en="Private viewing in Barcelona" data-es="Visita privada en Barcelona">Private viewing in Barcelona</option></select><label data-en="Message" data-es="Mensaje">Message</label><textarea name="message" rows="2"></textarea></form></div><div class="modal-footer"><button type="submit" form="artEnquiryForm" data-en="Send enquiry →" data-es="Enviar consulta →">Send enquiry →</button></div></div></div><script>
 (()=>{
   const modal=document.getElementById('artModal');
   const form=modal.querySelector('form');const previewImage=document.createElement('img');previewImage.className='modal-preview-image';previewImage.alt='';form.prepend(previewImage);const previewImage2=previewImage.cloneNode();previewImage2.hidden=true;previewImage.after(previewImage2);const imageStage=document.createElement('div');imageStage.className='artwork-stage';previewImage.before(imageStage);imageStage.append(previewImage,previewImage2);modal.querySelector('.modal-box').prepend(imageStage);
   const artworkField=document.getElementById('artworkField');
   const title=document.getElementById('artTitle');
   const submitButton=modal.querySelector('[type="submit"][form="artEnquiryForm"]');
+  const artworkDetails={"rahim_uomo.png":["Rahim EL","Male figure — panel","Figura masculina — panel","150 × 45 cm","150 × 45 cm"],"rahim_donna.png":["Rahim EL","Female figure — panel","Figura femenina — panel","150 × 45 cm","150 × 45 cm"],"rahim_vaso_blu.jpg":["Rahim EL","Blue vase","Vaso azul","Ceramic","Cerámica"],"rustynails.png":["Paolo Agostini","Rusty Nails","Rusty Nails","130 × 100 cm · Acrylic and oil on canvas · 2025","130 × 100 cm · Acrílico y óleo sobre lienzo · 2025"],"parra.png":["Catherine Parra","Tête au carré","Tête au carré","123 × 93 cm · Acrylic on linen · 2022","123 × 93 cm · Acrílico sobre lino · 2022"]};
+  const artistLabel=document.getElementById('artArtist'), detailsLabel=document.getElementById('artDetails');
+  function displayDetails(button,lang){const key=button.querySelector('img').getAttribute('src').split('/').pop();const d=artworkDetails[key];if(!d)return;artistLabel.textContent=d[0];title.textContent=d[lang==='es'?2:1];detailsLabel.textContent=d[lang==='es'?4:3];artworkField.value=d[0]+' — '+d[1]+' · '+d[3]+' ['+key+']';}
   let lastTrigger=null, savedScroll=0, modalState='idle';
   function syncModalViewport(){
     if(!modal.classList.contains('open'))return;
@@ -623,7 +627,7 @@ document.addEventListener('DOMContentLoaded', function(){
     modal.querySelectorAll('[data-set-lang]').forEach(el=>{el.classList.toggle('active',el.dataset.setLang===current);el.setAttribute('aria-pressed',String(el.dataset.setLang===current))});
     if(modal.classList.contains('open')){
       if(modalState==='success')title.textContent=current==='es'?'Gracias. Hemos recibido tu consulta.':'Thank you. We’ve received your enquiry.';
-      else if(lastTrigger){title.textContent=current==='es'?'Consulta esta obra.':'Ask about this work.';}
+      else if(lastTrigger){displayDetails(lastTrigger,current);}
       if(modalState==='sending')submitButton.textContent=current==='es'?'Enviando…':'Sending…';
       else if(modalState==='error')submitButton.textContent=current==='es'?'Reintentar →':'Try again →';
     }
@@ -639,7 +643,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const img=button.querySelector('img');
     const selected=img.getAttribute('src');
     artworkField.value=selected;previewImage.src=img.currentSrc||img.src;previewImage.alt=img.alt;previewImage2.hidden=true;
-    title.textContent=document.documentElement.lang==='es'?'Consulta esta obra.':'Ask about this work.';
+    displayDetails(button,document.documentElement.lang);
     lastTrigger=button;
     savedScroll=window.scrollY;
     document.body.style.top='-'+savedScroll+'px';
@@ -659,6 +663,7 @@ document.addEventListener('DOMContentLoaded', function(){
     window.scrollTo(0,savedScroll);
     form.reset();
     artworkField.value='';
+    artistLabel.textContent='';detailsLabel.textContent='';
     title.textContent=document.documentElement.lang==='es'?'Consulta esta obra.':'Ask about this work.';
     if(lastTrigger)lastTrigger.focus({preventScroll:true});
   }
