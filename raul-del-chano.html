@@ -374,6 +374,16 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
 <link rel="stylesheet" href="senso-mobile-only.css?v=20261123b">
 
 <style>.artist-scroll-region{display:contents}@media (max-width:900px){html,body{height:100%;overflow:hidden!important;background:#fff;overscroll-behavior:none}body{position:fixed;inset:0;width:100%;margin:0}.senso-mobile-menu-band{display:none!important;visibility:hidden!important}body::before{content:"";position:fixed;inset:0 0 auto;height:calc(58px + env(safe-area-inset-top,0px));background:#fff;z-index:999;pointer-events:none}.back-artists,.lang-switch{top:calc(25px + env(safe-area-inset-top,0px))}.back-artists{left:calc(20px + env(safe-area-inset-left,0px))}.lang-switch{right:calc(20px + env(safe-area-inset-right,0px))}.artist-scroll-region{display:block;position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:0;bottom:0;left:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);z-index:0}body:has(.lightbox-overlay.active) .artist-scroll-region{overflow-y:hidden}main.container{padding-top:92px}}@media (max-width:850px){main.container{padding-top:62px}}</style>
+<style>
+.raul-stage{position:relative;display:flex;align-items:center;justify-content:center;height:340px}
+.raul-stage .artist-img{width:auto;max-width:100%;height:auto;max-height:100%;object-fit:contain}
+.raul-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.9);border-radius:50%;width:36px;height:36px;font:inherit;cursor:pointer;color:#000}
+.raul-prev{left:6px}.raul-next{right:6px}
+.raul-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.raul-thumb{padding:3px;background:#fff;border:1px solid transparent;cursor:pointer;opacity:.65;aspect-ratio:1;min-width:0}
+.raul-thumb[aria-pressed=true]{border-color:#777;opacity:1}.raul-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+@media(max-width:850px){.raul-stage{height:min(340px,85vw)}}
+</style>
 </head>
 <body>
 
@@ -407,7 +417,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
         <div class="artist-content fade-in delay-2">
             <!-- Foto dell'opera nativa e intera (senza alcun ritaglio) -->
             <div class="img-container">
-                <img src="fotos_obras/raul1.jpg" alt="Raúl del Chano — Opera" class="artist-img">
+                <div class="raul-stage" id="raul-stage"><button type="button" class="raul-arrow raul-prev" id="raul-prev" aria-label="Previous artwork">←</button><img src="fotos_obras/raul1.jpg" alt="Raúl del Chano — Ciscla Series" class="artist-img" id="raul-active"><button type="button" class="raul-arrow raul-next" id="raul-next" aria-label="Next artwork">→</button></div><div class="raul-thumbs" id="raul-thumbs"><button type="button" class="raul-thumb" data-index="0" aria-label="Ciscla Series" aria-pressed="true"><img src="fotos_obras/raul1.jpg" alt="Ciscla Series" loading="lazy"></button><button type="button" class="raul-thumb" data-index="1" aria-label="Woven folding panels" aria-pressed="false"><img src="fotos_obras/raul/raul-01.webp" alt="Woven folding panels" loading="lazy"></button><button type="button" class="raul-thumb" data-index="2" aria-label="Vertical woven panel" aria-pressed="false"><img src="fotos_obras/raul/raul-02.webp" alt="Vertical woven panel" loading="lazy"></button><button type="button" class="raul-thumb" data-index="3" aria-label="Woven wall work I" aria-pressed="false"><img src="fotos_obras/raul/raul-03.webp" alt="Woven wall work I" loading="lazy"></button><button type="button" class="raul-thumb" data-index="4" aria-label="Woven wall work II" aria-pressed="false"><img src="fotos_obras/raul/raul-06.webp" alt="Woven wall work II" loading="lazy"></button><button type="button" class="raul-thumb" data-index="5" aria-label="Blue woven panel" aria-pressed="false"><img src="fotos_obras/raul/raul-04.webp" alt="Blue woven panel" loading="lazy"></button><button type="button" class="raul-thumb" data-index="6" aria-label="Circular woven works - selection" aria-pressed="false"><img src="fotos_obras/raul/raul-05.webp" alt="Circular woven works - selection" loading="lazy"></button><button type="button" class="raul-thumb" data-index="7" aria-label="Woven wall panel - green and yellow" aria-pressed="false"><img src="fotos_obras/raul/raul-07.webp" alt="Woven wall panel - green and yellow" loading="lazy"></button></div>
             </div>
 
             <!-- Area Bio ed Inquiry Form -->
@@ -429,6 +439,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
                     <form action="https://formspree.io/f/mgorwree" method="POST" class="inquiry-form" id="contact-form">
                         <!-- Campo nascosto per capire a quale artista si riferisce la richiesta -->
                         <input type="hidden" name="artist" value="Raúl del Chano">
+                        <input type="hidden" name="artwork" id="raul-inquiry-work" value="Ciscla Series">
                         
                         <div class="form-row">
                             <div class="form-group">
@@ -466,7 +477,18 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
     </main>
 
     <script>
-        // --- FUNZIONALITÀ LIGHTBOX ---
+        const raulWorks = [{"src":"fotos_obras/raul1.jpg","title":"Ciscla Series"},{"src":"fotos_obras/raul/raul-01.webp","title":"Woven folding panels"},{"src":"fotos_obras/raul/raul-02.webp","title":"Vertical woven panel"},{"src":"fotos_obras/raul/raul-03.webp","title":"Woven wall work I"},{"src":"fotos_obras/raul/raul-06.webp","title":"Woven wall work II"},{"src":"fotos_obras/raul/raul-04.webp","title":"Blue woven panel"},{"src":"fotos_obras/raul/raul-05.webp","title":"Circular woven works - selection"},{"src":"fotos_obras/raul/raul-07.webp","title":"Woven wall panel - green and yellow"}];
+let raulIndex=0;
+const raulActive=document.getElementById('raul-active');
+const raulThumbs=Array.from(document.querySelectorAll('.raul-thumb'));
+function raulSelect(i){raulIndex=(i+raulWorks.length)%raulWorks.length;const work=raulWorks[raulIndex];raulActive.src=work.src;raulActive.alt='Raúl del Chano — '+work.title;raulThumbs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===raulIndex)));document.getElementById('raul-inquiry-work').value=work.title;}
+document.getElementById('raul-prev').addEventListener('click',()=>raulSelect(raulIndex-1));
+document.getElementById('raul-next').addEventListener('click',()=>raulSelect(raulIndex+1));
+raulThumbs.forEach((b,i)=>b.addEventListener('click',()=>raulSelect(i)));
+let raulTouchX=0,raulTouchY=0;
+document.getElementById('raul-stage').addEventListener('touchstart',e=>{raulTouchX=e.changedTouches[0].screenX;raulTouchY=e.changedTouches[0].screenY;},{passive:true});
+document.getElementById('raul-stage').addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-raulTouchX,dy=e.changedTouches[0].screenY-raulTouchY;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))raulSelect(raulIndex+(dx<0?1:-1));},{passive:true});
+// --- FUNZIONALITÀ LIGHTBOX ---
         const lightbox = document.getElementById('lightbox');
         const lightboxImg = document.getElementById('lightbox-img');
         const lightboxClose = document.getElementById('lightbox-close');
