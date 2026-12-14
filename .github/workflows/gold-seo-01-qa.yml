@@ -1,0 +1,133 @@
+name: GOLD SEO 01 isolated QA
+on:
+  push:
+    branches: [seo/gold-01-bilingual-20261208]
+    paths: ['.github/workflows/gold-seo-01-qa.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix /tmp/senso-qa --no-audit --no-fund playwright@1.51.1
+      - name: Use preinstalled Chrome
+        run: google-chrome --version && echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Isolated browser checks
+        shell: bash
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/senso-http.log 2>&1 &
+          cat > /tmp/senso-qa/check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
+            try {
+              for(const width of [1440,390]){
+                const ctx=await browser.newContext({viewport:{width,height:900}});
+                let posts=0, fail=false;
+                await ctx.route('**/*',async r=>{
+                  const u=new URL(r.request().url());
+                  if(u.hostname==='127.0.0.1')return r.continue();
+                  if(u.hostname==='formspree.io'){posts++;return r.fulfill({status:fail?500:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:'{}'});}
+                  return r.abort();
+                });
+                const p=await ctx.newPage(),errors=[];
+                p.on('pageerror',e=>errors.push(e.message));
+                const base='http://127.0.0.1:8765/';
+                for(const [lang,path] of [['en','art-consulting.html'],['es','asesoria-de-arte.html']]){
+                  await p.goto(base+path+'?project=hospitality#contact');
+                  assert.equal(await p.locator('html').getAttribute('lang'),lang);
+                  assert.equal(await p.locator('h1 .lang:visible').count(),1);
+                  assert.equal(await p.locator('#project-type').inputValue(),'hospitality');
+                  assert.equal(await p.locator('#form-language').inputValue(),lang);
+                  assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://senso-art.com/'+path);
+                  assert.equal(await p.locator('link[hreflang]').count(),3);
+                  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
+                  assert.ok((await p.locator('#consulting-whatsapp').getAttribute('href')).includes(lang==='es'?'Hola':'Hello'));
+                  await p.locator('#name').fill('Synthetic language QA');
+                await p.locator('[data-set-lang="'+(lang==='es'?'en':'es')+'"]').click();
+                  await p.waitForURL('**/'+(lang==='es'?'art-consulting.html':'asesoria-de-arte.html')+'?project=hospitality#contact');
+                  assert.equal(await p.locator('#name').inputValue(),'Synthetic language QA');
+                assert.equal(await p.evaluate(()=>sessionStorage.getItem('senso_consulting_language_transfer')),null);
+                console.log('PASS language, canonical, project, WhatsApp, viewport and draft transfer',width,lang);
+                }
+                await p.goto(base+'asesoria-de-arte.html');
+                const compare=p.locator('.compare button[data-target][data-show="after"]:visible').first();
+                if(width>700){await p.locator('[data-open-comparison="private"]').click();await p.locator('#compare-lightbox').waitFor({state:'visible'});await p.locator('#compare-lightbox .compare-lightbox-close').click();await p.locator('#compare-lightbox').waitFor({state:'hidden'});}else{await compare.click();assert.equal(await compare.getAttribute('aria-pressed'),'true');}
+                const form=p.locator('#consulting-form');
+                assert.equal(await form.evaluate(f=>f.checkValidity()),false);
+                await p.locator('#project-type').selectOption('hospitality');
+                await p.locator('#name').fill('Synthetic QA');
+                await p.locator('#email').fill('qa@example.invalid');
+                await p.locator('#location').fill('QA');
+                fail=true;
+                await form.locator('button[type=submit]').click();
+                await p.locator('.web01-form-status').filter({hasText:'No hemos podido'}).waitFor();
+                fail=false;
+                await form.locator('button[type=submit]').click();
+                await p.locator('.web01-form-status').filter({hasText:'Gracias'}).waitFor();
+                assert.equal(posts,2);
+                assert.deepEqual(errors,[]);
+                console.log('PASS comparison, required fields, mocked error and success',width);
+                await ctx.close();
+              }
+                      for(const lang of ['en','es']){
+                const ctx=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
+                const external=[];
+                await ctx.route('**/*',async r=>{
+                  const u=new URL(r.request().url());
+                  if(u.hostname==='senso-art.com'){
+                    const response=await r.fetch({url:'http://127.0.0.1:8765'+u.pathname+u.search,maxRedirects:0});
+                    return r.fulfill({response});
+                  }
+                  external.push(u.hostname);
+                  if(u.hostname==='formspree.io')return r.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:'{}'});
+                  return r.abort();
+                });
+                const p=await ctx.newPage();
+                await p.goto('https://senso-art.com/'+(lang==='en'?'art-consulting.html':'asesoria-de-arte.html')+'?utm_source=qa');
+                await p.locator('[data-sc="reject"]').click();
+                const events=()=>p.evaluate(()=>window.dataLayer.map(x=>Array.from(x)));
+                const tracking=()=>external.filter(x=>/googletagmanager|google-analytics|facebook/.test(x));
+                assert.equal(tracking().length,0);
+                await p.evaluate(()=>window.sensoTrack('consulting_enquiry'));
+                assert.equal((await events()).filter(x=>x[0]==='event'&&x[1]==='consulting_enquiry').length,0);
+                await p.evaluate(()=>localStorage.removeItem('senso_consent_v1'));
+                await p.reload();
+                await p.locator('[data-sc="settings"]').click();
+                await p.locator('[data-sc-option="analytics"]').check();
+                await p.locator('[data-sc-option="marketing"]').uncheck();
+                await p.locator('[data-sc="save"]').click();
+                await p.locator('#project-type').selectOption('hospitality');
+                await p.locator('#name').fill('Synthetic QA');
+                await p.locator('#email').fill('qa@example.invalid');
+                await p.locator('#location').fill('QA');
+                await p.locator('#consulting-form button[type=submit]').click();
+                await p.waitForFunction(()=>window.dataLayer.some(x=>x[0]==='event'&&x[1]==='consulting_enquiry'));
+                const conversion=(await events()).filter(x=>x[0]==='event'&&x[1]==='consulting_enquiry');
+                assert.equal(conversion.length,1);
+                assert.equal(conversion[0][2].language,lang);
+                assert.equal(conversion[0][2].utm_source,'qa');
+                assert.equal(external.filter(x=>/facebook/.test(x)).length,0);
+                console.log('PASS denied consent, analytics-only consent, simulated conversion and attribution',lang);
+                await ctx.close();
+              }
+              const fs=require('node:fs');
+              for(const file of ['index.html','about.html','artists.html','studio.html','catalogue.html','exhibitions.html','journal.html']){
+                const html=fs.readFileSync(file,'utf8');
+                assert.match(html,/href="asesoria-de-arte\.html"[^>]*>\s*Asesoría de Arte\s*<\/a>/);
+                assert.doesNotMatch(html,/href="art-consulting\.html"[^>]*>\s*Asesoría de Arte\s*<\/a>/);
+              }
+              assert.match(fs.readFileSync('index.html','utf8'),/<title>Senso \| Contemporary Art Expression<\/title>/);
+              console.log('PASS Spanish navigation on seven pages and preserved home title');
+          }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/senso-qa/check.cjs
