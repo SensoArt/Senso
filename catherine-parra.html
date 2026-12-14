@@ -459,6 +459,13 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
 <link rel="stylesheet" href="senso-mobile-only.css?v=20261123b">
 
 <style>.artist-scroll-region{display:contents}@media (max-width:900px){html,body{height:100%;overflow:hidden!important;background:#fff;overscroll-behavior:none}body{position:fixed;inset:0;width:100%;margin:0}.senso-mobile-menu-band{display:none!important;visibility:hidden!important}body::before{content:"";position:fixed;inset:0 0 auto;height:calc(58px + env(safe-area-inset-top,0px));background:#fff;z-index:999;pointer-events:none}.back-artists,.lang-switch{top:calc(25px + env(safe-area-inset-top,0px))}.back-artists{left:calc(20px + env(safe-area-inset-left,0px))}.lang-switch{right:calc(20px + env(safe-area-inset-right,0px))}.artist-scroll-region{display:block;position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:0;bottom:0;left:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);z-index:0}body:has(.lightbox-overlay.active) .artist-scroll-region{overflow-y:hidden}main.container{padding-top:92px}}@media (max-width:850px){main.container{padding-top:62px}}</style>
+<style>
+#active-artwork-second[hidden]{display:none!important}
+.main-image-frame.catherine-paired{gap:8px}
+.main-image-frame.catherine-paired .artist-img{width:calc(50% - 4px);max-width:calc(50% - 4px);height:100%;object-fit:contain;min-width:0}
+.catherine-pair-thumb{display:flex;align-items:center;justify-content:center;gap:2px;background:#fff;padding:1px;box-sizing:border-box;min-width:0}
+.catherine-pair-thumb img{width:calc(50% - 1px);height:100%;object-fit:contain;min-width:0}
+</style>
 </head>
 <body>
 
@@ -499,6 +506,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
                     <button class="nav-arrow prev-arrow" onclick="prevSlide()">←</button>
                     <div class="main-image-frame">
                         <img id="active-artwork" src="" alt="Catherine Parra — Active Artwork" class="artist-img">
+                        <img id="active-artwork-second" alt="" class="artist-img" hidden>
                     </div>
                     <button class="nav-arrow next-arrow" onclick="nextSlide()">→</button>
                 </div>
@@ -567,32 +575,37 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
     <script>
         // Array ordinato delle opere senza dettagli visibili (solo placeholder silenziosi per le mail)
         const artworks = [
-            { src: "fotos_obras/parra1.JPG", labelEn: "Artwork 1", labelEs: "Obra 1" },
-            { src: "fotos_obras/parra10.JPG", labelEn: "Artwork 2", labelEs: "Obra 2" },
-            { src: "fotos_obras/parra2.JPG", labelEn: "Artwork 3", labelEs: "Obra 3" },
-            { src: "fotos_obras/parra3.JPG", labelEn: "Artwork 4", labelEs: "Obra 4" },
-            { src: "fotos_obras/parra4.JPG", labelEn: "Artwork 5", labelEs: "Obra 5" },
-            { src: "fotos_obras/parra5.JPG", labelEn: "Artwork 6", labelEs: "Obra 6" },
-            { src: "fotos_obras/parra6.JPG", labelEn: "Artwork 7", labelEs: "Obra 7" },
-            { src: "fotos_obras/parra7.JPG", labelEn: "Artwork 8", labelEs: "Obra 8" },
-            { src: "fotos_obras/parra8.JPG", labelEn: "Artwork 9", labelEs: "Obra 9" },
-            { src: "fotos_obras/parra9.JPG", labelEn: "Artwork 10", labelEs: "Obra 10" }
+            {"src":"resonance/catalogue/tete-en-long-corrected.jpg","secondSrc":"resonance/catalogue/tete-au-carre-corrected.jpg","labelEn":"Tête en long | Tête au carré","labelEs":"Tête en long | Tête au carré","firstAlt":"Tête en long","secondAlt":"Tête au carré"},
+            {"src":"resonance/catalogue/artwork-vegan-isolated.png","labelEn":"Vegan","labelEs":"Vegan"},
+            {"src":"fotos_obras/parra5.JPG","labelEn":"Artwork 6","labelEs":"Obra 6"},
+            {"src":"fotos_obras/parra6.JPG","labelEn":"Artwork 7","labelEs":"Obra 7"},
+            {"src":"fotos_obras/parra8.JPG","labelEn":"Artwork 9","labelEs":"Obra 9"},
+            {"src":"resonance/catalogue/sidobre-31-corrected.jpg","labelEn":"Sidobre 31","labelEs":"Sidobre 31"},
+            {"src":"resonance/catalogue/sidobre-33-corrected.jpg","labelEn":"Sidobre 33","labelEs":"Sidobre 33"},
+            {"src":"resonance/catalogue/diptych-philippe-bright.jpg","labelEn":"Diptyque Philippe | Diptyque Caro","labelEs":"Diptyque Philippe | Diptyque Caro","secondSrc":"resonance/catalogue/diptych-caro-bright.jpg","firstAlt":"Diptyque Philippe","secondAlt":"Diptyque Caro"},
+            {"src":"resonance/catalogue/artwork-p14-1.jpg","labelEn":"Noir et blanc","labelEs":"Noir et blanc"},
+            {"src":"fotos_obras/parra10.JPG","labelEn":"Artwork 2","labelEs":"Obra 2"},
+            {"src":"fotos_obras/parra3.JPG","labelEn":"Artwork 4","labelEs":"Obra 4"},
+            {"src":"fotos_obras/parra7.JPG","labelEn":"Artwork 8","labelEs":"Obra 8"}
         ];
 
         let currentIndex = 0;
 
         const thumbnailsContainer = document.getElementById('thumbnails-container');
         const activeArtworkImg = document.getElementById('active-artwork');
+        const secondArtworkImg = document.getElementById('active-artwork-second');
         const hiddenArtworkTitle = document.getElementById('hidden-artwork-title');
         const inputMessage = document.getElementById('input-message');
 
         function initGallery() {
             thumbnailsContainer.innerHTML = '';
             artworks.forEach((art, index) => {
-                const img = document.createElement('img');
-                img.src = art.src;
-                img.alt = art.labelEn;
+                const img = document.createElement(art.secondSrc ? 'button' : 'img');
                 img.className = 'thumb-item';
+                if(art.secondSrc){
+                    img.type='button';img.classList.add('catherine-pair-thumb');img.setAttribute('aria-label',art.labelEn);
+                    [art.src,art.secondSrc].forEach((src,i)=>{const part=document.createElement('img');part.src=src;part.alt=i?art.secondAlt:art.firstAlt;img.appendChild(part);});
+                }else{img.src=art.src;img.alt=art.labelEn;}
                 if (index === currentIndex) img.classList.add('active');
                 
                 img.addEventListener('click', () => {
@@ -611,7 +624,10 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
             activeArtworkImg.style.opacity = '0.3';
             setTimeout(() => {
                 activeArtworkImg.src = activeArt.src;
-                activeArtworkImg.alt = isEs ? activeArt.labelEs : activeArt.labelEn;
+                activeArtworkImg.alt = activeArt.firstAlt || (isEs ? activeArt.labelEs : activeArt.labelEn);
+                activeArtworkImg.parentElement.classList.toggle('catherine-paired',Boolean(activeArt.secondSrc));
+                secondArtworkImg.hidden=!activeArt.secondSrc;
+                if(activeArt.secondSrc){secondArtworkImg.src=activeArt.secondSrc;secondArtworkImg.alt=activeArt.secondAlt;}else{secondArtworkImg.removeAttribute('src');secondArtworkImg.alt='';}
                 activeArtworkImg.style.opacity = '1';
             }, 180);
 
@@ -678,6 +694,13 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
             lightboxImg.alt = activeArtworkImg.alt;
             lightbox.classList.add('active');
             document.body.style.overflow = 'hidden';
+        });
+
+        secondArtworkImg.addEventListener('click', () => {
+            lightboxImg.src=secondArtworkImg.src;
+            lightboxImg.alt=secondArtworkImg.alt;
+            lightbox.classList.add('active');
+            document.body.style.overflow='hidden';
         });
 
         function closeLightbox() {
