@@ -510,7 +510,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
     modal.classList.add('open');
     modal.setAttribute('aria-hidden','false');
     syncModalViewport();
-    modal.querySelector('.modal-box').scrollTop=0;
+    if (window.matchMedia('(max-width: 900px)').matches) modal.querySelector('.modal-box').scrollTop=0;
     modal.querySelector('.close').focus();
   }
   function closeArt(){
