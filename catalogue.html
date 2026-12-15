@@ -93,7 +93,22 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
   padding:8px 0;
   border-top:1px solid #ddd;
 }
-.modal .modal-footer button:not([hidden]){display:inline-flex;align-items:center;min-height:44px;margin:0}
+.modal .modal-footer button:not([hidden]){
+  -webkit-appearance:none;
+  appearance:none;
+  display:block;
+  width:100%;
+  min-height:48px;
+  margin:0;
+  padding:12px;
+  border:0;
+  border-radius:0;
+  background:#222;
+  color:#fff;
+  -webkit-text-fill-color:#fff;
+  font:500 13px/1.4 system-ui,sans-serif;
+  text-align:center;
+}
 .modal .modal-box{padding-bottom:0;scroll-padding-bottom:72px;max-height:calc(100% - 32px)}
 .modal.open{height:var(--modal-viewport-height,100dvh);top:var(--modal-viewport-top,0px);bottom:auto}
 .modal .close{z-index:2}}
