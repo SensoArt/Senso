@@ -414,9 +414,6 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
 
         <header class="fade-in delay-1">
             <h1 class="artist-title">Albert Madaula</h1>
-            <a href="catalogue.html#prints" style="display:inline-block;margin:0 0 30px;color:inherit;text-transform:uppercase;letter-spacing:.12em;font-size:.85rem">
-                <span class="lang-en">Prints — Limited editions →</span><span class="lang-es hidden">Estampas — Ediciones limitadas →</span>
-            </a>
         </header>
 
         <div class="artist-content fade-in delay-2">
@@ -425,14 +422,36 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
                 <div class="albert-stage" id="albert-stage"><button type="button" class="albert-arrow albert-prev" id="albert-prev" aria-label="Previous artwork">←</button><img src="fotos_obras/albert/al_cielo.png" alt="Albert Madaula — Al cielo" class="artist-img" id="albert-active"><button type="button" class="albert-arrow albert-next" id="albert-next" aria-label="Next artwork">→</button></div>
                 <div class="albert-caption" aria-live="polite" aria-atomic="true">
                     <strong id="albert-title">Al cielo</strong>
-                    <span class="lang-en">Acrylic and sand on linen canvas.</span><span class="lang-es hidden">Acrílico y arena sobre lienzo de lino.</span><br>
+                    <div id="print-details" hidden>
+                        <span class="lang-en">Fine art print on 100% cotton paper<br>Signed edition of 50 · Inks rated for 100 years<br><b>500 € · Unframed</b></span>
+                        <span class="lang-es hidden">Impresión artística sobre papel 100 % algodón<br>Edición firmada de 50 ejemplares · Tintas de 100 años de duración<br><b>500 € · Sin marco</b></span>
+                    </div>
+                    <div id="painting-details"><span class="lang-en">Acrylic and sand on linen canvas.</span><span class="lang-es hidden">Acrílico y arena sobre lienzo de lino.</span></div>
                     <span id="albert-size">73 × 92 cm</span>
                 </div>
                 <div class="albert-thumbs" id="albert-thumbs">
                     <button type="button" class="albert-thumb" data-size="73 × 92 cm" aria-label="Al cielo" aria-pressed="true"><img src="fotos_obras/albert/al_cielo.png" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="A Gatas" data-size="42 × 52 cm" aria-label="A Gatas" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/436176378/MADAULA-A+GATAS-web.jpg?fit=max&amp;w=1500" alt=""></button>
                     <button type="button" class="albert-thumb" data-size="114 × 146 cm" aria-label="Cucharita" aria-pressed="false"><img src="fotos_obras/albert/cucharita.png" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="Hombre Desnudo" data-size="50 × 50 cm" aria-label="Hombre Desnudo" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/436084422/MADAULA-HOMBRE+DESNUDO-web.jpg?fit=max&amp;w=1500" alt=""></button>
                     <button type="button" class="albert-thumb" data-size="73 × 92 cm" aria-label="Nico" aria-pressed="false"><img src="fotos_obras/albert/nico.png" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="New Pantera" data-size="42 × 52 cm" aria-label="New Pantera" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/436082961/MADAULA-PANTERA-new-web.jpg?fit=max&amp;w=1500" alt=""></button>
                     <button type="button" class="albert-thumb" data-size="114 × 162 cm" aria-label="Roneo" aria-pressed="false"><img src="fotos_obras/albert/roneo.png" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="New Tigre" data-size="42 × 52 cm" aria-label="New Tigre" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/436082796/MADAULA-TIGRE-new-web.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="Torso" data-size="42 × 52 cm" aria-label="Torso" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/427361988/MADAULA-PRINT-TORSO-WEB2.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="El Amor 2 – Big" data-size="60 × 80 cm" aria-label="El Amor 2 – Big" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/430830558/EL+AMOR+-digital.png?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="Mariconeo – Big" data-size="70 × 70 cm" aria-label="Mariconeo – Big" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/391287792/MADAULA-PRINT-MARICONEO-WEB2.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="Mariconeo" data-size="50 × 50 cm" aria-label="Mariconeo" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/387664905/MADAULA-PRINT-MARICONEO-WEB.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="Antinoo" data-size="42 × 52 cm" aria-label="Antinoo" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/373126399/MADAULA-ANTINOO-PRINT-WEB.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="Adriano" data-size="42 × 52 cm" aria-label="Adriano" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/373126138/MADAULA-ADRIANO-PRINT-WEB.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="El Amor – Big" data-size="69 × 89 cm" aria-label="El Amor – Big" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/377594512/el+amor+gemma+-WEB1.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="El Amor – Big" data-size="69 × 89 cm" aria-label="El Amor – Big (2)" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/377594428/Captura+de+pantalla+2024-02-12+a+las+18.36.46.png?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="Orgasmo 2" data-size="42 × 52 cm" aria-label="Orgasmo 2" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/373135267/MADAULA-orgasmo-PRINT-WEB.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="Tigre 3" data-size="42 × 52 cm" aria-label="Tigre 3" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/369151108/MADAULA-TIGRE+ROSA+NEW-WEB.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="Tigre 2" data-size="42 × 52 cm" aria-label="Tigre 2" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/373127050/MADAULA-TIGRE2-PRINT-WEB.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="Leopardo" data-size="42 × 52 cm" aria-label="Leopardo" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/373134334/MADAULA-leopardo-PRINT-WEB.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="Guepardo" data-size="42 × 52 cm" aria-label="Guepardo" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/373134079/MADAULA-guepardo-PRINT-WEB.jpg?fit=max&amp;w=1500" alt=""></button>
+                    <button type="button" class="albert-thumb" data-print="El Amor – Small" data-size="19 × 25 cm" aria-label="El Amor – Small" aria-pressed="false"><img src="https://assets.bigcartel.com/product_images/373133779/EL+AMOR-MARCO.jpg?fit=max&amp;w=1500" alt=""></button>
                 </div>
             </div>
 
@@ -505,15 +524,22 @@ const albertThumbs=Array.from(document.querySelectorAll('.albert-thumb'));
 const albertWorks = albertThumbs.map(button => ({
     src: button.querySelector('img').src,
     size: button.dataset.size,
-    title: button.getAttribute('aria-label')
+    print: !!button.dataset.print,
+    title: button.dataset.print || button.getAttribute('aria-label')
 }));
 function albertSelect(i){albertIndex=(i+albertWorks.length)%albertWorks.length;const work=albertWorks[albertIndex];
     document.getElementById('albert-title').textContent = work.title;
     document.getElementById('albert-size').textContent = work.size;
-    albertActive.src=work.src;albertActive.alt='Albert Madaula — '+work.title;albertThumbs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===albertIndex)));document.getElementById('albert-inquiry-work').value=work.title;}
+    document.getElementById('print-details').hidden = !work.print;
+    document.getElementById('painting-details').hidden = work.print;
+    albertActive.src=work.src;albertActive.alt='Albert Madaula — '+work.title;albertThumbs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===albertIndex)));document.getElementById('albert-inquiry-work').value=work.title + (work.print ? ' · Print · 500 €' : '');}
 document.getElementById('albert-prev').addEventListener('click',()=>albertSelect(albertIndex-1));
 document.getElementById('albert-next').addEventListener('click',()=>albertSelect(albertIndex+1));
-albertThumbs.forEach((b,i)=>b.addEventListener('click',()=>albertSelect(i)));
+albertThumbs.forEach((b,i)=>b.addEventListener('click',()=>{
+    albertSelect(i);
+    const stage = document.getElementById('albert-stage');
+    if(stage.getBoundingClientRect().top < 0) stage.scrollIntoView({block:'center'});
+}));
 let albertTouchX=0,albertTouchY=0;
 document.getElementById('albert-stage').addEventListener('touchstart',e=>{albertTouchX=e.changedTouches[0].screenX;albertTouchY=e.changedTouches[0].screenY;},{passive:true});
 document.getElementById('albert-stage').addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-albertTouchX,dy=e.changedTouches[0].screenY-albertTouchY;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))albertSelect(albertIndex+(dx<0?1:-1));},{passive:true});
