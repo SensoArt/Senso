@@ -120,6 +120,16 @@
     return Number.isFinite(updated) && Date.now()-updated<=CONSENT_MAX_AGE_MS;
   }
 
+  function isConsultingLanguageSwitch(saved,incoming){
+    const peer=path==='/art-consulting.html'?'/asesoria-de-arte.html':
+      path==='/asesoria-de-arte.html'?'/art-consulting.html':null;
+    if(!peer||!document.referrer) return false;
+    const referrer=new URL(document.referrer);
+    return referrer.origin===location.origin&&referrer.pathname===peer&&referrer.search===location.search&&
+      ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid']
+        .every(key=>saved[key]===incoming[key]);
+  }
+
   function attribution(){
     const qs=new URLSearchParams(location.search);
     const incoming={
@@ -137,7 +147,7 @@
     try{
       const saved=JSON.parse(sessionStorage.getItem(ATTR_KEY)||'{}');
       const campaignHit=incoming.utm_source||incoming.utm_medium||incoming.utm_campaign||incoming.gclid||incoming.fbclid;
-      if(!saved.landing_page||campaignHit){
+      if(!saved.landing_page||(campaignHit&&!isConsultingLanguageSwitch(saved,incoming))){
         sessionStorage.setItem(ATTR_KEY,JSON.stringify(incoming));
         return incoming;
       }
