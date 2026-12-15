@@ -379,6 +379,8 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
 .albert-stage .artist-img{width:auto;max-width:100%;height:auto;max-height:100%;object-fit:contain}
 .albert-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.9);border-radius:50%;width:36px;height:36px;font:inherit;cursor:pointer;color:#000}
 .albert-prev{left:6px}.albert-next{right:6px}
+.albert-caption{margin-top:16px;text-align:center;font-size:.95rem;line-height:1.55}
+.albert-caption strong{display:block;letter-spacing:.1em;text-transform:uppercase}
 .albert-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
 .albert-thumb{padding:3px;background:#fff;border:1px solid transparent;cursor:pointer;opacity:.65;aspect-ratio:1;min-width:0}
 .albert-thumb[aria-pressed=true]{border-color:#777;opacity:1}.albert-thumb img{width:100%;height:100%;object-fit:contain;display:block}
@@ -417,11 +419,17 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
         <div class="artist-content fade-in delay-2">
             <!-- Foto dell'opera nativa e intera (senza alcun ritaglio) -->
             <div class="img-container">
-                <div class="albert-stage" id="albert-stage"><button type="button" class="albert-arrow albert-prev" id="albert-prev" aria-label="Previous artwork">←</button><img src="fotos_obras/albert/al_cielo.png" alt="Albert Madaula — Al cielo" class="artist-img" id="albert-active"><button type="button" class="albert-arrow albert-next" id="albert-next" aria-label="Next artwork">→</button></div><div class="albert-thumbs" id="albert-thumbs">
-                    <button type="button" class="albert-thumb" aria-label="Al cielo" aria-pressed="true"><img src="fotos_obras/albert/al_cielo.png" alt=""></button>
-                    <button type="button" class="albert-thumb" aria-label="Cucharita" aria-pressed="false"><img src="fotos_obras/albert/cucharita.png" alt=""></button>
-                    <button type="button" class="albert-thumb" aria-label="Nico" aria-pressed="false"><img src="fotos_obras/albert/nico.png" alt=""></button>
-                    <button type="button" class="albert-thumb" aria-label="Roneo" aria-pressed="false"><img src="fotos_obras/albert/roneo.png" alt=""></button>
+                <div class="albert-stage" id="albert-stage"><button type="button" class="albert-arrow albert-prev" id="albert-prev" aria-label="Previous artwork">←</button><img src="fotos_obras/albert/al_cielo.png" alt="Albert Madaula — Al cielo" class="artist-img" id="albert-active"><button type="button" class="albert-arrow albert-next" id="albert-next" aria-label="Next artwork">→</button></div>
+                <div class="albert-caption" aria-live="polite" aria-atomic="true">
+                    <strong id="albert-title">Al cielo</strong>
+                    <span class="lang-en">Acrylic and sand on linen canvas.</span><span class="lang-es hidden">Acrílico y arena sobre lienzo de lino.</span><br>
+                    <span id="albert-size">73 × 92 cm</span>
+                </div>
+                <div class="albert-thumbs" id="albert-thumbs">
+                    <button type="button" class="albert-thumb" data-size="73 × 92 cm" aria-label="Al cielo" aria-pressed="true"><img src="fotos_obras/albert/al_cielo.png" alt=""></button>
+                    <button type="button" class="albert-thumb" data-size="114 × 146 cm" aria-label="Cucharita" aria-pressed="false"><img src="fotos_obras/albert/cucharita.png" alt=""></button>
+                    <button type="button" class="albert-thumb" data-size="73 × 92 cm" aria-label="Nico" aria-pressed="false"><img src="fotos_obras/albert/nico.png" alt=""></button>
+                    <button type="button" class="albert-thumb" data-size="114 × 162 cm" aria-label="Roneo" aria-pressed="false"><img src="fotos_obras/albert/roneo.png" alt=""></button>
                 </div>
             </div>
 
@@ -493,9 +501,13 @@ const albertActive=document.getElementById('albert-active');
 const albertThumbs=Array.from(document.querySelectorAll('.albert-thumb'));
 const albertWorks = albertThumbs.map(button => ({
     src: button.querySelector('img').src,
+    size: button.dataset.size,
     title: button.getAttribute('aria-label')
 }));
-function albertSelect(i){albertIndex=(i+albertWorks.length)%albertWorks.length;const work=albertWorks[albertIndex];albertActive.src=work.src;albertActive.alt='Albert Madaula — '+work.title;albertThumbs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===albertIndex)));document.getElementById('albert-inquiry-work').value=work.title;}
+function albertSelect(i){albertIndex=(i+albertWorks.length)%albertWorks.length;const work=albertWorks[albertIndex];
+    document.getElementById('albert-title').textContent = work.title;
+    document.getElementById('albert-size').textContent = work.size;
+    albertActive.src=work.src;albertActive.alt='Albert Madaula — '+work.title;albertThumbs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===albertIndex)));document.getElementById('albert-inquiry-work').value=work.title;}
 document.getElementById('albert-prev').addEventListener('click',()=>albertSelect(albertIndex-1));
 document.getElementById('albert-next').addEventListener('click',()=>albertSelect(albertIndex+1));
 albertThumbs.forEach((b,i)=>b.addEventListener('click',()=>albertSelect(i)));
