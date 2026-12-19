@@ -493,8 +493,10 @@ body.modal-open{position:fixed;width:100%;overflow:hidden}
 .hero-panel .hero-text-overlay p{font:400 clamp(11px,1vw,15px)/1.35 'FuturaLight',Arial,sans-serif;letter-spacing:.025em;margin:0;text-shadow:inherit}
 @keyframes senso-cinema{0%{transform:translate(0,0) scale(1.015)}100%{transform:translate(-5%,2%) scale(1.24)}}
 .hero-panel .hero-banner[data-paused="true"] .cinematic-strip{animation-play-state:paused}
-.cinematic-playback{position:absolute;z-index:4;right:3.4%;bottom:5.1%;width:36px;height:36px;color:white;background:#17161244;border:1px solid #ffffff80;border-radius:50%;font:16px/1 Arial,sans-serif;cursor:pointer;display:grid;place-items:center}
-.cinematic-playback:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.cinematic-motion-setting{display:inline-flex;align-items:center;gap:.45em;margin-left:.65em}
+.cinematic-playback{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.cinematic-playback:hover{text-decoration:underline}
+.cinematic-playback:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 /* Keep playback available when the visitor prefers reduced motion. */
 @media(prefers-reduced-motion:reduce){
   .hero-panel .hero-banner:not([data-motion-optin="true"]) .cinematic-strip{animation-play-state:paused}
@@ -521,7 +523,6 @@ body.modal-open{position:fixed;width:100%;overflow:hidden}
   .hero-panel .cinematic-panel img{object-position:50% 50%}
   .hero-panel .cinematic-mark{width:57vw;max-width:415.254237288px}
   .hero-panel .hero-text-overlay{left:5%;bottom:15%;max-width:26ch}
-  .cinematic-playback{right:5%;bottom:4%;width:32px;height:32px}
 }
 
 
@@ -569,7 +570,6 @@ body > section.hero-panel > .mobile-home-tagline{display:none!important}
     transform-origin:23% 43%;
   }
   .hero-panel .cinematic-panel:nth-child(2) img{transform:none!important}
-  .hero-panel .cinematic-playback{width:36px;height:36px;right:5%;bottom:3.2%}
   @keyframes senso-cinema-mobile{
     from{transform:scale(1)}
     to{transform:scale(1.09)}
@@ -623,7 +623,7 @@ body > section.hero-panel > .mobile-home-tagline{display:none!important}
 
 <!-- BANNER PROTAGONISTA -->
 <div class="hero-wrapper">
-  <section class="hero-banner" data-paused="false">
+  <section class="hero-banner" id="cinematic-banner" data-paused="false">
     <div class="cinematic-strip">
       <div class="cinematic-panel"><picture><source media="(max-width:900px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><img src="Assets/home-cinematic/principium-01.webp" alt="PRINCIPIUM — Senso contemporary art exhibition" width="818" height="574"></picture></div>
       <div class="cinematic-panel"><img src="Assets/home-cinematic/principium-02.webp" alt="Original artworks exhibited at PRINCIPIUM" width="702" height="574" fetchpriority="high"></div>
@@ -636,7 +636,6 @@ body > section.hero-panel > .mobile-home-tagline{display:none!important}
       <p><span class="en-home">Barcelona · International</span><span class="es-home hidden">Barcelona · Internacional</span></p>
     </div>
     <p class="cinematic-description"><span class="en-home">We work with contemporary artists through exhibitions, selected works, art consulting, curatorial projects and artist-led experiences.</span><span class="es-home hidden">Trabajamos con artistas contemporáneos a través de exposiciones, obras seleccionadas, asesoría de arte, proyectos curatoriales y experiencias dirigidas por artistas.</span></p>
-    <button class="cinematic-playback" type="button" aria-label="Pause motion" title="Pause motion"><span aria-hidden="true">Ⅱ</span></button>
   </section>
 </div>
 </section>
@@ -669,6 +668,7 @@ body > section.hero-panel > .mobile-home-tagline{display:none!important}
 <footer class="senso-site-footer">
   <div class="footer-left">
     &copy; 2026 Senso Art. All rights reserved.
+    <span class="cinematic-motion-setting"><span aria-hidden="true">·</span><button class="cinematic-playback" type="button" aria-controls="cinematic-banner">Pause motion</button></span>
   </div>
   
   <div class="footer-socials">
@@ -840,7 +840,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <script>
 (() => {
   const hero = document.querySelector('.hero-banner');
-  const control = hero.querySelector('.cinematic-playback');
+  const control = document.querySelector('.cinematic-playback');
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   let paused = preference.matches;
   let optedIn = false;
@@ -852,9 +852,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const label = paused
       ? (spanish ? 'Reproducir movimiento' : 'Play motion')
       : (spanish ? 'Pausar movimiento' : 'Pause motion');
-    control.querySelector('span').textContent = paused ? '▶' : 'Ⅱ';
-    control.setAttribute('aria-label', label);
-    control.title = label;
+    control.textContent = label;
   }
 
   window.syncCinematicPlayback = sync;
