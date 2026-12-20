@@ -492,14 +492,11 @@ body.modal-open{position:fixed;width:100%;overflow:hidden}
 .hero-panel .hero-text-overlay h1{font:400 calc(clamp(25px,3.1vw,52px) - 9pt)/.98 'BehindTheNineties',Georgia,serif;letter-spacing:-.035em;margin:0 0 11px;text-shadow:inherit}
 .hero-panel .hero-text-overlay p{font:400 clamp(11px,1vw,15px)/1.35 'FuturaLight',Arial,sans-serif;letter-spacing:.025em;margin:0;text-shadow:inherit}
 @keyframes senso-cinema{0%{transform:translate(0,0) scale(1.015)}100%{transform:translate(-5%,2%) scale(1.24)}}
-.hero-panel .hero-banner[data-paused="true"] .cinematic-strip{animation-play-state:paused}
-.cinematic-motion-setting{display:inline-flex;align-items:center;gap:.45em;margin-left:.65em}
-.cinematic-playback{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-.cinematic-playback:hover{text-decoration:underline}
-.cinematic-playback:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-/* Keep playback available when the visitor prefers reduced motion. */
+/* Cinematic V12: automatic motion, no playback UI; CSS is the no-JS fallback. */
+.hero-panel .hero-banner[data-motion-driver="js"] .cinematic-strip{animation:none!important}
+.hero-panel .hero-banner[data-motion-stopped="true"] .cinematic-strip{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
-  .hero-panel .hero-banner:not([data-motion-optin="true"]) .cinematic-strip{animation-play-state:paused}
+  .hero-panel .cinematic-strip{animation:none!important;transform:none!important;will-change:auto}
 }
 
 
@@ -572,7 +569,7 @@ body > section.hero-panel > .mobile-home-tagline{display:none!important}
   .hero-panel .cinematic-panel:nth-child(2) img{transform:none!important}
   @keyframes senso-cinema-mobile{
     from{transform:scale(1)}
-    to{transform:scale(1.09)}
+    to{transform:scale(1.14)}
   }
 }
 
@@ -623,7 +620,7 @@ body > section.hero-panel > .mobile-home-tagline{display:none!important}
 
 <!-- BANNER PROTAGONISTA -->
 <div class="hero-wrapper">
-  <section class="hero-banner" id="cinematic-banner" data-paused="false">
+  <section class="hero-banner" id="cinematic-banner">
     <div class="cinematic-strip">
       <div class="cinematic-panel"><picture><source media="(max-width:900px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><img src="Assets/home-cinematic/principium-01.webp" alt="PRINCIPIUM — Senso contemporary art exhibition" width="818" height="574"></picture></div>
       <div class="cinematic-panel"><img src="Assets/home-cinematic/principium-02.webp" alt="Original artworks exhibited at PRINCIPIUM" width="702" height="574" fetchpriority="high"></div>
@@ -668,7 +665,6 @@ body > section.hero-panel > .mobile-home-tagline{display:none!important}
 <footer class="senso-site-footer">
   <div class="footer-left">
     &copy; 2026 Senso Art. All rights reserved.
-    <span class="cinematic-motion-setting"><span aria-hidden="true">·</span><button class="cinematic-playback" type="button" aria-controls="cinematic-banner">Pause motion</button></span>
   </div>
   
   <div class="footer-socials">
@@ -710,7 +706,6 @@ function setLang(lang){
 
   document.documentElement.lang = lang;
   localStorage.setItem('senso_lang', lang);
-  window.syncCinematicPlayback?.();
 }
 
 document.addEventListener('DOMContentLoaded', function(){
@@ -838,34 +833,83 @@ document.addEventListener('DOMContentLoaded', function(){
 })();
 </script>
 <script>
+/* Cinematic V12: animate the photograph only, independently of other scripts. */
 (() => {
-  const hero = document.querySelector('.hero-banner');
-  const control = document.querySelector('.cinematic-playback');
-  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = preference.matches;
-  let optedIn = false;
-
-  function sync() {
-    hero.dataset.paused = String(paused);
-    hero.dataset.motionOptin = String(optedIn);
-    const spanish = document.documentElement.lang === 'es';
-    const label = paused
-      ? (spanish ? 'Reproducir movimiento' : 'Play motion')
-      : (spanish ? 'Pausar movimiento' : 'Pause motion');
-    control.textContent = label;
+  const hero = document.getElementById('cinematic-banner');
+  const strip = hero && hero.querySelector('.cinematic-strip');
+  if (!strip || !window.requestAnimationFrame || !window.matchMedia) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mobile = window.matchMedia('(max-width:900px)');
+  const duration = 13000;
+  let frame = 0, last = null, elapsed = 0, stopped = false, inView = true;
+  function bezier(t,a,b) {
+    const u = 1-t;
+    return 3*u*u*t*a + 3*u*t*t*b + t*t*t;
   }
-
-  window.syncCinematicPlayback = sync;
-  control.addEventListener('click', () => {
-    paused = !paused;
-    optedIn = !paused;
-    sync();
+  function ease(x) {
+    if (x<=0 || x>=1) return x;
+    let lo=0, hi=1;
+    for (let i=0;i<16;i++) {
+      const t=(lo+hi)/2;
+      if (bezier(t,.27,.67)<x) lo=t; else hi=t;
+    }
+    return bezier((lo+hi)/2,.58,1);
+  }
+  function paint() {
+    const cycle = (elapsed % (2*duration)) / duration;
+    const k = ease(cycle<=1 ? cycle : 2-cycle);
+    if (mobile.matches) {
+      strip.style.transform = 'scale('+(1+.14*k).toFixed(5)+')';
+    } else {
+      strip.style.transform = 'translate('+(-5*k).toFixed(4)+'%,'+(2*k).toFixed(4)+'%) scale('+(1.015+.225*k).toFixed(5)+')';
+    }
+  }
+  function halt() {
+    if (frame) window.cancelAnimationFrame(frame);
+    frame=0; last=null;
+  }
+  function running() {
+    return !reduced.matches && !stopped && !document.hidden && inView;
+  }
+  function tick(now) {
+    frame=0;
+    if (!running()) { last=null; return; }
+    if (last!==null) elapsed+=Math.min(100,Math.max(0,now-last));
+    last=now;
+    paint();
+    frame=window.requestAnimationFrame(tick);
+  }
+  function sync() {
+    halt();
+    if (reduced.matches) {
+      strip.style.transform='';
+      elapsed=0;
+      return;
+    }
+    paint();
+    if (running()) frame=window.requestAnimationFrame(tick);
+  }
+  function onChange(query,fn) {
+    if (query.addEventListener) query.addEventListener('change',fn);
+    else if (query.addListener) query.addListener(fn);
+  }
+  onChange(reduced,sync);
+  onChange(mobile,sync);
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pageshow',sync);
+  // Escape stops the decorative motion for the current visit without visual controls.
+  document.addEventListener('keydown',event => {
+    if (event.key==='Escape' && inView && !document.body.classList.contains('modal-open')) {
+      stopped=true; hero.dataset.motionStopped='true'; halt();
+    }
   });
-  preference.addEventListener('change', event => {
-    optedIn = false;
-    paused = event.matches;
-    sync();
-  });
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      inView=entries[0].isIntersecting; sync();
+    });
+    observer.observe(hero);
+  }
+  hero.dataset.motionDriver='js';
   sync();
 })();
 </script>
