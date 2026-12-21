@@ -6,8 +6,9 @@ const vm=require('node:vm');
 const path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'..','senso-analytics.js'),'utf8');
 const uuid='12345678-1234-1234-1234-123456789012';
-function setup({page='/',analytics=true,marketing=true,qa=false,lang='en',status=[200]}={}){
+function setup({page='/',analytics=true,marketing=true,qa=false,lang='en',status=[200],initialAttribution,referrer=''}={}){
   const handlers={},storage=new Map(),session=new Map(),posts=[],metrics=[],meta=[],forms=[];
+  if(initialAttribution)session.set('senso_attribution_v1',JSON.stringify(initialAttribution));
   const data={artwork:'',source:page==='/'?'Home — Selected Works of the Month':'Available Works',email:'qa@example.invalid',name:'QA',request:'Price and availability'};
   class Form{
     constructor(){this.id='artEnquiryForm'}
@@ -29,7 +30,7 @@ function setup({page='/',analytics=true,marketing=true,qa=false,lang='en',status
   // Click callbacks run after the real page handler has set modal state and selected artwork.
   const target={closest:s=>s.includes('button')||s.includes('.monthly-work')?button:null};
   const doc={
-    documentElement:{lang},readyState:'loading',title:'Senso',referrer:'',
+    documentElement:{lang},readyState:'loading',title:'Senso',referrer,
     getElementById:id=>id==='artEnquiryForm'?form:id==='artModal'?{classList:{contains:()=>true}}:id==='artArtist'?{textContent:'Paolo Agostini'}:id==='artWorkName'?{textContent:'Rusty Nails'}:null,
     querySelector:()=>null,querySelectorAll:()=>[],
     addEventListener:(type,fn)=>{(handlers[type]??=[]).push(fn)},
@@ -81,5 +82,22 @@ function setup({page='/',analytics=true,marketing=true,qa=false,lang='en',status
     if(qa){assert.equal(x.posts[0].senso_test_submission,'true');assert.equal(x.ctx.sensoDebugEvents.filter(a=>a.event==='artwork_enquiry').length,1)}
     console.log('PASS consent/QA',analytics,marketing,qa);
   }
-  console.log('8 scenarios passed; no browser or network used.');
+  {
+    const x=setup();
+    const first=x.send();
+    await assert.rejects(x.send(),/already in flight/);
+    await first;
+    assert.equal(x.posts.length,1);
+    assert.equal(x.meta.filter(a=>a[1]==='Lead').length,1);
+    console.log('PASS duplicate in-flight request blocked');
+  }
+  {
+    const x=setup({page:'/catalogue.html',referrer:'https://senso-art.com/?utm_source=instagram',
+      initialAttribution:{landing_page:'/',utm_source:'instagram',utm_medium:'paid_social',utm_campaign:'senso_gold',utm_content:'rusty_reel',utm_term:'collectors'}});
+    await x.send();
+    assert.equal(x.posts[0].senso_landing_page,'/');
+    assert.equal(x.metrics.find(a=>a[1]==='artwork_enquiry')[2].landing_page,'/');
+    console.log('PASS original landing retained across internal campaign link');
+  }
+  console.log('10 scenarios passed; no browser or network used.');
 })().catch(e=>{console.error(e);process.exitCode=1});
