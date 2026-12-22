@@ -473,7 +473,20 @@ body.modal-open{position:fixed;width:100%;overflow:hidden}
 #artModal .modal-footer button{display:inline-flex;align-items:center;min-height:44px;margin:0;color:#222;opacity:1;visibility:visible}
 #artModal .modal-footer button[hidden]{display:none!important}
 }
-@media(min-width:901px){#artModal .modal-content-scroll{display:contents}}
+@media(min-width:901px){
+#artModal .modal-content-scroll{display:contents}
+#artModal.open[aria-modal="false"]{height:var(--modal-viewport-height,100dvh);top:var(--modal-viewport-top,0px);bottom:auto}
+#artModal.open[aria-modal="false"] .modal-box{max-height:calc(100% - 32px)}
+}
+body.modal-open #senso-consent{
+  bottom:calc(var(--selected-works-keyboard-inset,0px) + 18px);
+  max-height:var(--selected-works-consent-limit,none);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+@media(max-width:700px){
+  body.modal-open #senso-consent{bottom:calc(var(--selected-works-keyboard-inset,0px) + 10px)}
+}
 </style>
 <style id="home-cinematic-v11">
 
@@ -737,11 +750,48 @@ document.addEventListener('DOMContentLoaded', function(){
   const artistLabel=document.getElementById('artArtist'), workLabel=document.getElementById('artWorkName'), detailsLabel=document.getElementById('artDetails');
   function displayDetails(button,lang){const key=button.querySelector('img').getAttribute('src').split('/').pop();const d=artworkDetails[key];if(!d)return;artistLabel.textContent=d[0];workLabel.textContent=d[lang==='es'?2:1];detailsLabel.textContent=d[lang==='es'?4:3];artworkField.value=d[0]+' - '+d[1]+' · '+d[3]+' ['+key+']';}
   let lastTrigger=null, savedScroll=0, modalState='idle';
+  let opening=null, requestPending=false;
+  let consentBanner=null, consentHadFocus=false;
+  const consentSize=new ResizeObserver(syncModalViewport);
+  const consentPresence=new MutationObserver(syncModalViewport);
+  document.addEventListener('focusin',event=>{
+    consentHadFocus=!!consentBanner?.contains(event.target);
+  });
+  function updateSubmit(){
+    const es=document.documentElement.lang==='es';
+    submitButton.disabled=requestPending;
+    if(modalState==='sending') submitButton.textContent=es?'Enviando…':'Sending…';
+    else if(modalState==='error') submitButton.textContent=es?'Reintentar →':'Try again →';
+    else submitButton.textContent=es?'Enviar consulta →':'Send enquiry →';
+  }
+  function clearConsentGeometry(){
+    document.body.style.removeProperty('--selected-works-keyboard-inset');
+    document.body.style.removeProperty('--selected-works-consent-limit');
+  }
   function syncModalViewport(){
     if(!modal.classList.contains('open'))return;
     const viewport=window.visualViewport;
-    modal.style.setProperty('--modal-viewport-height',(viewport?.height||window.innerHeight)+'px');
-    modal.style.setProperty('--modal-viewport-top',(viewport?.offsetTop||0)+'px');
+    const top=viewport?.offsetTop||0;
+    const height=viewport?.height||window.innerHeight;
+    const banner=document.getElementById('senso-consent');
+    const restoreFocus=consentBanner&&!banner&&consentHadFocus&&document.activeElement===document.body;
+    if(banner!==consentBanner){
+      if(consentBanner) consentSize.unobserve(consentBanner);
+      consentBanner=banner;
+      if(banner) consentSize.observe(banner);
+      modal.setAttribute('aria-modal',String(!banner));
+    }
+    let availableHeight=height;
+    if(banner){
+      const inset=Math.max(0,document.documentElement.clientHeight-top-height);
+      document.body.style.setProperty('--selected-works-keyboard-inset',inset+'px');
+      // Leave space for the enquiry while expanded cookie preferences scroll.
+      document.body.style.setProperty('--selected-works-consent-limit',Math.floor(height*.42)+'px');
+      availableHeight=Math.max(0,Math.min(height,banner.getBoundingClientRect().top-top));
+    }else clearConsentGeometry();
+    modal.style.setProperty('--modal-viewport-height',availableHeight+'px');
+    modal.style.setProperty('--modal-viewport-top',top+'px');
+    if(restoreFocus) modal.querySelector('.close').focus({preventScroll:true});
   }
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize',syncModalViewport);
@@ -756,18 +806,17 @@ document.addEventListener('DOMContentLoaded', function(){
     if(modal.classList.contains('open')){
       if(modalState==='success')title.textContent=current==='es'?'Gracias. Hemos recibido tu consulta.':'Thank you. We’ve received your enquiry.';
       else if(lastTrigger){title.textContent=current==='es'?'Consulta esta obra.':'Ask about this work.';displayDetails(lastTrigger,current);}
-      if(modalState==='sending')submitButton.textContent=current==='es'?'Enviando…':'Sending…';
-      else if(modalState==='error')submitButton.textContent=current==='es'?'Reintentar →':'Try again →';
+      updateSubmit();
     }
     try{localStorage.setItem('senso_lang',current)}catch(error){}
   }
   function openArt(button){
+    opening={};
     modalState='idle';
     form.reset();
     form.hidden=false;
     submitButton.hidden=false;
-    submitButton.disabled=false;
-    submitButton.textContent=document.documentElement.lang==='es'?'Enviar consulta →':'Send enquiry →';
+    updateSubmit();
     const img=button.querySelector('img');
     const selected=img.getAttribute('src');
     artworkField.value=selected;previewImage.src=img.currentSrc||img.src;previewImage.alt=img.alt;previewImage2.hidden=true;
@@ -780,12 +829,21 @@ document.addEventListener('DOMContentLoaded', function(){
     document.querySelectorAll('body > section, body > footer, body > .senso-mobile-menu-toggle').forEach(el=>el.inert=true);
     modal.classList.add('open');
     modal.setAttribute('aria-hidden','false');
+    consentPresence.observe(document.body,{childList:true});
     syncModalViewport();
+    modal.querySelector('.modal-content-scroll').scrollTop=0;
     modal.querySelector('.close').focus();
   }
   function closeArt(){
+    opening=null;
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden','true');
+    consentPresence.disconnect();
+    consentSize.disconnect();
+    consentBanner=null;
+    consentHadFocus=false;
+    modal.setAttribute('aria-modal','true');
+    clearConsentGeometry();
     document.querySelectorAll('body > section, body > footer, body > .senso-mobile-menu-toggle').forEach(el=>el.inert=false);
     document.body.classList.remove('modal-open');
     document.body.style.top='';
@@ -800,21 +858,24 @@ document.addEventListener('DOMContentLoaded', function(){
   document.querySelectorAll('.monthly-work').forEach(button=>button.addEventListener('click',()=>openArt(button)));
   form.addEventListener('submit',async event=>{
     event.preventDefault();
+    if(!opening||requestPending||modalState==='success') return;
     if(!form.checkValidity()){
       form.reportValidity();
       return;
     }
-    const lang=document.documentElement.lang==='es'?'es':'en';
+    const requestOpening=opening;
+    const payload=new FormData(form);
+    requestPending=true;
     modalState='sending';
-    submitButton.disabled=true;
-    submitButton.textContent=lang==='es'?'Enviando…':'Sending…';
+    updateSubmit();
     try{
       const response=await fetch(form.action,{
         method:'POST',
-        body:new FormData(form),
+        body:payload,
         headers:{Accept:'application/json'}
       });
       if(!response.ok) throw new Error('Form submission failed');
+      if(opening!==requestOpening) return;
       modalState='success';
       form.hidden=true;
       submitButton.hidden=true;
@@ -822,9 +883,10 @@ document.addEventListener('DOMContentLoaded', function(){
         ?'Gracias. Hemos recibido tu consulta.'
         :'Thank you. We’ve received your enquiry.';
     }catch(error){
-      modalState='error';
-      submitButton.disabled=false;
-      submitButton.textContent=document.documentElement.lang==='es'?'Reintentar →':'Try again →';
+      if(opening===requestOpening) modalState='error';
+    }finally{
+      requestPending=false;
+      if(opening) updateSubmit();
     }
   });
   modal.querySelectorAll('[data-set-lang]').forEach(button=>button.addEventListener('click',()=>setLanguage(button.dataset.setLang)));
@@ -833,7 +895,16 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!modal.classList.contains('open'))return;
     if(event.key==='Escape'){closeArt();return}
     if(event.key!=='Tab')return;
-    const focusable=[...modal.querySelectorAll('button,input,select,textarea')].filter(el=>el.offsetParent!==null);
+    const selector='a[href],button,input,select,textarea';
+    const focusable=[...modal.querySelectorAll(selector),...(consentBanner?.querySelectorAll(selector)||[])]
+      .filter(el=>!el.disabled&&el.offsetParent!==null);
+    if(consentBanner&&focusable.length){
+      const index=focusable.indexOf(document.activeElement);
+      const next=index<0?(event.shiftKey?focusable.length-1:0):(index+(event.shiftKey?-1:1)+focusable.length)%focusable.length;
+      event.preventDefault();
+      focusable[next].focus();
+      return;
+    }
     const first=focusable[0],last=focusable[focusable.length-1];
     if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
     else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
