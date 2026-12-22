@@ -542,7 +542,13 @@ body.modal-open #senso-consent{
     artworkField.value=work+' - '+artist;
     return work+' - '+artist;
   }
-  function openArt(button){
+  const artworkTriggers=[...document.querySelectorAll('.oldmail')];
+  let historyClosing=false;
+  function openArt(button,fromHistory=false){
+    if(modal.classList.contains('open')||historyClosing)return;
+    if(!fromHistory){
+      try{history.pushState({...history.state,sensoCatalogueArtwork:artworkTriggers.indexOf(button)},'');}catch(error){}
+    }
     opening={};
     modalState='idle';
     form.reset();
@@ -566,7 +572,12 @@ body.modal-open #senso-consent{
     if(mobileViewport.matches) modal.querySelector('.modal-box').scrollTop=0;
     modal.querySelector('.close').focus();
   }
-  function closeArt(){
+  function closeArt(fromHistory=false){
+    if(!modal.classList.contains('open'))return;
+    if(!fromHistory&&Number.isInteger(history.state?.sensoCatalogueArtwork)){
+      if(!historyClosing){historyClosing=true;history.back();}
+      return;
+    }
     opening=null;
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden','true');
@@ -588,7 +599,15 @@ body.modal-open #senso-consent{
     title.textContent=document.documentElement.lang==='es'?'Consulta esta obra.':'Ask about this work.';
     if(lastTrigger)lastTrigger.focus({preventScroll:true});
   }
-  window.closeArt=closeArt;
+  window.addEventListener('popstate',event=>{
+    historyClosing=false;
+    const index=event.state?.sensoCatalogueArtwork;
+    if(Number.isInteger(index)&&artworkTriggers[index]){
+      if(modal.classList.contains('open'))closeArt(true);
+      openArt(artworkTriggers[index],true);
+    }else closeArt(true);
+  });
+  window.closeArt=()=>closeArt();
   document.querySelectorAll('.oldmail').forEach(button=>button.addEventListener('click',()=>openArt(button)));
   form.addEventListener('submit',async event=>{
     event.preventDefault();
