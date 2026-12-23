@@ -27,6 +27,7 @@ main{max-width:1440px;margin:auto;padding:125px 42px 130px}.intro{display:grid;g
 @media(max-width:900px){main{padding:100px 18px}.intro,.selection{grid-template-columns:1fr;gap:30px}.intro p{margin:0}.grid{grid-template-columns:repeat(2,1fr);gap:55px 16px}.work img{height:330px}}@media(max-width:580px){.grid{grid-template-columns:1fr}.work img{height:auto;max-height:72vh}}
 @media(max-width:768px){.intro h1{font-size:2.2rem}}
 body.modal-open{position:fixed;width:100%;overflow:hidden}
+body.modal-open .senso-mobile-menu-toggle{visibility:hidden;pointer-events:none}
 .modal{overflow:hidden;overscroll-behavior:contain;padding:24px max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
 .modal-box{max-height:calc(100dvh - 48px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;padding:8px 2px 28px;scrollbar-gutter:stable}
 @media(max-width:580px){.modal{align-items:flex-start;top:var(--modal-viewport-top,0px);bottom:auto;height:100vh;height:100dvh;height:var(--modal-viewport-height,100dvh);padding:max(14px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom))}.modal-box{height:calc(100% - 38px);max-height:none;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin-top:38px;padding:0 2px;scrollbar-gutter:auto}.modal-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 0 10px}.modal-footer{flex:0 0 auto;background:#fff;padding:10px 0 0}.modal-footer button{display:inline-flex;align-items:center;min-height:44px;margin-top:0}.modal label{margin-top:16px}.modal h2{font-size:1.7rem;margin:16px 0}.close{top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));color:#222}}
@@ -544,12 +545,26 @@ body.modal-open #senso-consent{
   }
   const historyKey='sensoCatalogueModal';
   const triggers=[...document.querySelectorAll('.oldmail')];
-  let ownedEntry=false;
+  const historySession=Date.now().toString(36)+Math.random().toString(36).slice(2);
+  function addArtworkHistory(button){
+    const index=triggers.indexOf(button);
+    if(index<0)return;
+    const previous=history.state?.[historyKey];
+    const reuse=previous?.session===historySession&&previous.open===false;
+    const baseUrl=reuse?previous.baseUrl:location.href;
+    const url=new URL(baseUrl);url.hash='senso-artwork-'+index;
+    const state={...history.state,[historyKey]:{session:historySession,index,baseUrl,open:true}};
+    try{if(reuse)history.replaceState(state,'',url.href);else history.pushState(state,'',url.href);}catch(error){}
+  }
+  function clearArtworkHistory(){
+    const entry=history.state?.[historyKey];
+    if(entry?.session===historySession&&entry.open){
+      try{history.replaceState({...history.state,[historyKey]:{...entry,open:false}},'',entry.baseUrl);}catch(error){}
+    }
+  }
   function openArt(button,restoring=false){
     if(modal.classList.contains('open'))return;
-    if(!restoring){
-      try{history.pushState({...history.state,[historyKey]:triggers.indexOf(button)},'',location.href);ownedEntry=true;}catch(error){ownedEntry=false;}
-    }
+    if(!restoring)addArtworkHistory(button);
     opening={};
     modalState='idle';
     form.reset();
@@ -571,12 +586,11 @@ body.modal-open #senso-consent{
     consentPresence.observe(document.body,{childList:true});
     syncModalViewport();
     if(mobileViewport.matches) modal.querySelector('.modal-box').scrollTop=0;
-    modal.querySelector('.close').focus();
+    modal.querySelector('.close').focus({preventScroll:true});
   }
   function closeArt(fromHistory=false){
     if(!modal.classList.contains('open'))return;
-    const goBack=!fromHistory&&ownedEntry&&Number.isInteger(history.state?.[historyKey]);
-    ownedEntry=false;
+    if(!fromHistory)clearArtworkHistory();
     opening=null;
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden','true');
@@ -597,14 +611,13 @@ body.modal-open #senso-consent{
     artworkField.value='';
     title.textContent=document.documentElement.lang==='es'?'Consulta esta obra.':'Ask about this work.';
     if(lastTrigger)lastTrigger.focus({preventScroll:true});
-    if(goBack)history.back();
   }
   window.addEventListener('popstate',event=>{
-    const index=event.state?.[historyKey];
-    if(Number.isInteger(index)&&triggers[index]){
-      ownedEntry=true;
-      if(!modal.classList.contains('open'))openArt(triggers[index],true);
-    }else{ownedEntry=false;closeArt(true);}
+    const entry=event.state?.[historyKey];
+    if(entry?.session===historySession&&entry.open&&triggers[entry.index]){
+      if(modal.classList.contains('open')&&lastTrigger!==triggers[entry.index])closeArt(true);
+      if(!modal.classList.contains('open'))openArt(triggers[entry.index],true);
+    }else closeArt(true);
   });
   window.closeArt=()=>closeArt();
   document.querySelectorAll('.oldmail').forEach(button=>button.addEventListener('click',()=>openArt(button)));
