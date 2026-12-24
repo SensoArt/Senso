@@ -855,7 +855,15 @@ document.addEventListener('DOMContentLoaded', function(){
     if(lastTrigger)lastTrigger.focus({preventScroll:true});
   }
   window.closeArt=closeArt;
-  document.querySelectorAll('.monthly-work').forEach(button=>button.addEventListener('click',()=>openArt(button)));
+  document.querySelectorAll('.monthly-work').forEach(button=>{
+    const key=button.querySelector('img').getAttribute('src').split('/').pop();
+    const details=artworkDetails[key];
+    if(details){
+      button.dataset.sensoArtist=details[0];
+      button.dataset.sensoArtwork=details[1];
+    }
+    button.addEventListener('click',()=>openArt(button));
+  });
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     if(!opening||requestPending||modalState==='success') return;
