@@ -91,7 +91,7 @@
     if(/art-consulting|asesoria-de-arte/.test(p)) return 'art_consulting';
     if(pageSlug==='catalogue'||artistProfiles.has(pageSlug)) return 'collect_art';
     if(/exhibitions|exposiciones|principium|resonance\.html/.test(p)) return 'exhibitions';
-    if(/journal|on-opening|the-need-for-beauty|resonance-journal/.test(p)) return 'journal';
+    if(/journal|abitare-larte|on-opening|the-need-for-beauty|resonance-journal/.test(p)) return 'journal';
     if(/artists|artistas/.test(p)) return 'artists';
     if(/contacts|contacto/.test(p)) return 'contact';
     if(/about/.test(p)) return 'about';
@@ -670,8 +670,25 @@
           startForm(visit,context);
           window.sensoTrack('senso_form_submit_attempt',context);
         }catch(e){}
-        const response=await nativeFetch(resource,options);
-        if(response.ok){
+        // Keep failure telemetry independent of field values and server messages.
+        const reportError=(kind,status)=>{
+          try{
+            window.sensoTrack('senso_form_error',{
+              form_id:context?.form_id,
+              error_type:kind,
+              http_status:status
+            });
+          }catch(e){}
+        };
+        let response;
+        try{
+          response=await nativeFetch(resource,options);
+        }catch(error){
+          reportError('network');
+          throw error;
+        }
+        if(!response.ok) reportError('http',response.status);
+        else{
           if(formVisits.get(form)===visit) formVisits.delete(form);
           if(context){
             try{
