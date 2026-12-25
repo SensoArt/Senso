@@ -8,12 +8,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff" media="(max-width:900px)">
 
-    <title>Davide Di Sena | Contemporary Artist | Senso</title>
-<meta name="description" content="Explore the work of Davide Di Sena at Senso, including selected artworks, artist context and enquiries for available works.">
+    <title>Davide Di Sena | Contemporary Photography | Senso</title>
+<meta name="description" content="Explore Davide Di Sena’s photographs of urban and industrial landscapes. Discover selected works and enquire about sizes and availability.">
 <link rel="canonical" href="https://senso-art.com/davide-disena.html">
 <meta property="og:type" content="profile">
-<meta property="og:title" content="Davide Di Sena | Contemporary Artist | Senso">
-<meta property="og:description" content="Explore the work of Davide Di Sena at Senso, including selected artworks, artist context and enquiries for available works.">
+<meta property="og:title" content="Davide Di Sena | Contemporary Photography | Senso">
+<meta property="og:description" content="Explore Davide Di Sena’s photographs of urban and industrial landscapes. Discover selected works and enquire about sizes and availability.">
 <meta property="og:url" content="https://senso-art.com/davide-disena.html">
 
     <link rel="icon" type="image/png" href="favicon.png">
@@ -515,7 +515,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
 .lang-switch .lang-btn{padding-left:2px!important;padding-right:2px!important}
 .lang-switch .lang-btn.active{font-weight:400!important;opacity:.72!important}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://senso-art.com/davide-disena.html","name":"Davide Di Sena | Contemporary Artist | Senso","mainEntity":{"@type":"Person","name":"Davide Di Sena","url":"https://senso-art.com/davide-disena.html","jobTitle":"Contemporary artist"},"publisher":{"@type":"Organization","name":"Senso","url":"https://senso-art.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://senso-art.com/davide-disena.html","name":"Davide Di Sena | Contemporary Photography | Senso","mainEntity":{"@type":"Person","name":"Davide Di Sena","url":"https://senso-art.com/davide-disena.html","jobTitle":"Contemporary artist"},"publisher":{"@type":"Organization","name":"Senso","url":"https://senso-art.com/"}}</script>
 <link rel="stylesheet" href="senso-mobile-only.css?v=20261123b">
 
 <style>.artist-scroll-region{display:contents}@media (max-width:900px){html,body{height:100%;overflow:hidden!important;background:#fff;overscroll-behavior:none}body{position:fixed;inset:0;width:100%;margin:0}.senso-mobile-menu-band{display:none!important;visibility:hidden!important}body::before{content:"";position:fixed;inset:0 0 auto;height:calc(58px + env(safe-area-inset-top,0px));background:#fff;z-index:999;pointer-events:none}.back-artists,.lang-switch{top:calc(25px + env(safe-area-inset-top,0px))}.back-artists{left:calc(20px + env(safe-area-inset-left,0px))}.lang-switch{right:calc(20px + env(safe-area-inset-right,0px))}.artist-scroll-region{display:block;position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:0;bottom:0;left:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);z-index:0}body:has(.lightbox-overlay.active) .artist-scroll-region{overflow-y:hidden}main.container{padding-top:92px}}@media (max-width:850px){main.container{padding-top:62px}}</style>
@@ -543,7 +543,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
 
             <img
                 src=""
-                alt="Opera Ingrandita"
+                alt=""
                 class="lightbox-img"
                 id="lightbox-img"
             >
@@ -581,7 +581,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
                         <img
                             id="active-artwork"
                             src=""
-                            alt="Active Artwork"
+                            alt="Davide Di Sena"
                             class="artist-img"
                             onload="alignArrows()"
                         >
@@ -834,6 +834,12 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
 
         ];
 
+        function artworkAlt(art, index, es) {
+            const title = (es ? art.titleEs : art.titleEn) || art.titleEn || (es ? 'Obra de la selección n.º ' : 'Selected work no. ') + (index + 1);
+            const technique = (es ? art.techEs : art.techEn) || art.techEn;
+            return ['Davide Di Sena', title, technique].filter(Boolean).join(' — ');
+        }
+
         let currentIndex = 0;
 
         const thumbnailsContainer =
@@ -898,6 +904,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
                     document.createElement('img');
 
                 img.src = art.src;
+                img.alt = artworkAlt(art, index, document.getElementById('btn-es').classList.contains('active'));
 
                 img.className =
                     'thumb-item' +
@@ -933,6 +940,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
                 activeArtworkImg.src =
                     art.src;
 
+                activeArtworkImg.alt = artworkAlt(art, artworks.indexOf(art), isEs);
                 activeArtworkImg.style.opacity =
                     '1';
 
@@ -960,6 +968,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
             document
                 .querySelectorAll('.thumb-item')
                 .forEach((t, i) => {
+                    t.alt = artworkAlt(artworks[i], i, isEs);
 
                     t.className =
                         'thumb-item' +
@@ -1037,6 +1046,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
 
             lightboxImg.src =
                 activeArtworkImg.src;
+            lightboxImg.alt = activeArtworkImg.alt;
 
             lightbox.classList.add('active');
 

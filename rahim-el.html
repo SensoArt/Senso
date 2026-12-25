@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff" media="(max-width:900px)">
-    <title>Rahim EL | Contemporary Artist | Senso</title>
-<meta name="description" content="Explore the multidisciplinary practice of Rahim EL, an artist of Persian-Russian heritage working across painting, sculpture and performance.">
+    <title>Rahim EL | Painting and Sculpture | Senso</title>
+<meta name="description" content="Born in Dushanbe and based in Catalonia, Rahim EL explores rhythm and gesture through painting and sculpture. Ask Senso about selected works.">
 <link rel="canonical" href="https://senso-art.com/rahim-el.html">
 <meta property="og:type" content="profile">
-<meta property="og:title" content="Rahim EL | Contemporary Artist | Senso">
-<meta property="og:description" content="Explore the multidisciplinary practice of Rahim EL, an artist of Persian-Russian heritage working across painting, sculpture and performance.">
+<meta property="og:title" content="Rahim EL | Painting and Sculpture | Senso">
+<meta property="og:description" content="Born in Dushanbe and based in Catalonia, Rahim EL explores rhythm and gesture through painting and sculpture. Ask Senso about selected works.">
 <meta property="og:url" content="https://senso-art.com/rahim-el.html">
     
     <link rel="icon" type="image/png" href="favicon.png">
@@ -479,7 +479,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
 .lang-switch .lang-btn{padding-left:2px!important;padding-right:2px!important}
 .lang-switch .lang-btn.active{font-weight:400!important;opacity:.72!important}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://senso-art.com/rahim-el.html","name":"Rahim EL | Contemporary Artist | Senso","mainEntity":{"@type":"Person","name":"Rahim EL","url":"https://senso-art.com/rahim-el.html","jobTitle":"Contemporary artist"},"publisher":{"@type":"Organization","name":"Senso","url":"https://senso-art.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://senso-art.com/rahim-el.html","name":"Rahim EL | Painting and Sculpture | Senso","mainEntity":{"@type":"Person","name":"Rahim EL","url":"https://senso-art.com/rahim-el.html","jobTitle":"Contemporary artist"},"publisher":{"@type":"Organization","name":"Senso","url":"https://senso-art.com/"}}</script>
 <link rel="stylesheet" href="senso-mobile-only.css?v=20261123b">
 
 <style>.artist-scroll-region{display:contents}@media (max-width:900px){html,body{height:100%;overflow:hidden!important;background:#fff;overscroll-behavior:none}body{position:fixed;inset:0;width:100%;margin:0}.senso-mobile-menu-band{display:none!important;visibility:hidden!important}body::before{content:"";position:fixed;inset:0 0 auto;height:calc(58px + env(safe-area-inset-top,0px));background:#fff;z-index:999;pointer-events:none}.back-artists,.lang-switch{top:calc(25px + env(safe-area-inset-top,0px))}.back-artists{left:calc(20px + env(safe-area-inset-left,0px))}.lang-switch{right:calc(20px + env(safe-area-inset-right,0px))}.artist-scroll-region{display:block;position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:0;bottom:0;left:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);z-index:0}body:has(.lightbox-overlay.active) .artist-scroll-region{overflow-y:hidden}main.container{padding-top:92px}}@media (max-width:850px){main.container{padding-top:62px}}</style>
@@ -498,7 +498,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
     <div class="lightbox-overlay" id="lightbox">
         <button class="lightbox-close" id="lightbox-close">close</button>
         <div class="lightbox-wrapper">
-            <img src="" alt="Opera Ingrandita" class="lightbox-img" id="lightbox-img">
+            <img src="" alt="" class="lightbox-img" id="lightbox-img">
         </div>
     </div>
 
@@ -516,7 +516,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
                 <div class="slider-wrapper" id="swipe-area">
                     <button class="nav-arrow prev-arrow" onclick="prevSlide()">←</button>
                     <div class="main-image-frame">
-                        <img id="active-artwork" src="" alt="Rahim EL — Active Artwork" class="artist-img">
+                        <img id="active-artwork" src="" alt="Rahim EL" class="artist-img">
                     </div>
                     <button class="nav-arrow next-arrow" onclick="nextSlide()">→</button>
                 </div>
@@ -600,6 +600,11 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
             {"src":"fotos_obras/rahim_donna.png","titleEn":"Female figure - panel","titleEs":"Figura femenina - panel","size":"150 × 45 cm","techEn":"","techEs":""}
         ];
 
+        function artworkAlt(art, index, es) {
+            const label = (es ? 'Obra de la selección n.º ' : 'Selected work no. ') + (index + 1);
+            return ['Rahim EL', label].join(' — ');
+        }
+
         let currentIndex = 0;
 
         const thumbnailsContainer = document.getElementById('thumbnails-container');
@@ -614,7 +619,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
             artworks.forEach((art, index) => {
                 const img = document.createElement('img');
                 img.src = art.src;
-                img.alt = art.titleEn || "Artwork " + (index + 1);
+                img.alt = artworkAlt(art, index, document.getElementById('btn-es').classList.contains('active'));
                 img.className = 'thumb-item';
                 if (index === currentIndex) img.classList.add('active');
                 
@@ -640,7 +645,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
             activeArtworkImg.style.opacity = '0.3';
             setTimeout(() => {
                 activeArtworkImg.src = activeArt.src;
-                activeArtworkImg.alt = isEs ? (activeArt.titleEs || "Obra") : (activeArt.titleEn || "Artwork");
+                activeArtworkImg.alt = artworkAlt(activeArt, artworks.indexOf(activeArt), isEs);
                 activeArtworkImg.style.opacity = '1';
                 
                 activeArtworkImg.onerror = function() {
@@ -657,6 +662,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
 
             const thumbs = document.querySelectorAll('.thumb-item');
             thumbs.forEach((thumb, idx) => {
+                thumb.alt = artworkAlt(artworks[idx], idx, isEs);
                 if (idx === currentIndex) {
                     thumb.classList.add('active');
                 } else {
