@@ -4,7 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Services · Claudia Alizieri | Senso</title>
+<title>Independent Art Curator &amp; Curatorial Services | Senso</title>
+<meta name="description" content="Curatorial services by Claudia Alizieri in Barcelona: exhibition curating, critical writing, artist mentoring and cultural programmes for artists, galleries and institutions.">
+<link rel="canonical" href="https://senso-art.com/services.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Senso Art">
+<meta property="og:title" content="Independent Art Curator &amp; Curatorial Services | Senso">
+<meta property="og:description" content="Curatorial services by Claudia Alizieri in Barcelona: exhibition curating, critical writing, artist mentoring and cultural programmes for artists, galleries and institutions.">
+<meta property="og:url" content="https://senso-art.com/services.html">
+<meta property="og:image" content="https://senso-art.com/services-images/exhibition-curating.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://senso-art.com/services.html#webpage","url":"https://senso-art.com/services.html","name":"Independent Art Curator & Curatorial Services | Senso","description":"Curatorial services by Claudia Alizieri in Barcelona: exhibition curating, critical writing, artist mentoring and cultural programmes for artists, galleries and institutions.","mainEntity":{"@id":"https://senso-art.com/services.html#claudia"}},{"@type":"Person","@id":"https://senso-art.com/services.html#claudia","name":"Claudia Alizieri","jobTitle":"Independent Curator","worksFor":{"@type":"Organization","@id":"https://senso-art.com/#organization","name":"Senso Art"}},{"@type":"Service","@id":"https://senso-art.com/services.html#exhibitions","name":"Exhibition Curating","provider":{"@id":"https://senso-art.com/services.html#claudia"},"url":"https://senso-art.com/services.html#exhibitions"},{"@type":"Service","@id":"https://senso-art.com/services.html#writing","name":"Curatorial & Critical Writing","provider":{"@id":"https://senso-art.com/services.html#claudia"},"url":"https://senso-art.com/services.html#writing"},{"@type":"Service","@id":"https://senso-art.com/services.html#mentoring","name":"Artist Development & Mentoring","provider":{"@id":"https://senso-art.com/services.html#claudia"},"url":"https://senso-art.com/services.html#mentoring"},{"@type":"Service","@id":"https://senso-art.com/services.html#programme","name":"Cultural Programme","provider":{"@id":"https://senso-art.com/services.html#claudia"},"url":"https://senso-art.com/services.html#programme"}]}</script>
 <link rel="icon" href="favicon.png?v=1000">
 <link rel="stylesheet" href="senso-site-chrome.css">
 <style>
@@ -223,7 +233,8 @@ dialog::backdrop{background:rgba(15,13,9,.43)}#draft{white-space:pre-wrap;overfl
   const switches=document.querySelectorAll('[data-set-lang]');
   function setLanguage(lang){
     root.lang=lang;
-    document.title=(lang==='es'?'Servicios':'Services')+' · Claudia Alizieri | Senso';
+    document.title=lang==='es'?'Comisaria de arte independiente y servicios curatoriales | Senso':'Independent Art Curator & Curatorial Services | Senso';
+    document.querySelector('meta[name="description"]').content=lang==='es'?'Servicios curatoriales de Claudia Alizieri en Barcelona: comisariado de exposiciones, escritura crítica, acompañamiento a artistas y programación cultural.':"Curatorial services by Claudia Alizieri in Barcelona: exhibition curating, critical writing, artist mentoring and cultural programmes for artists, galleries and institutions.";
     switches.forEach(button=>{
       const active=button.dataset.setLang===lang;
       button.classList.toggle('active',active);
