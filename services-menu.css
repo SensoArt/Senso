@@ -1,0 +1,17 @@
+/* Fit the additional Services link between Studio and Journal on smaller desktops. */
+@media (min-width:901px) and (max-width:1260px) {
+  .top-bar > .back-home,
+  .senso-header > .brand-container,
+  .senso-site-header > .brand-container {
+    flex-basis:clamp(74px, calc(25vw - 152px), 180px);
+  }
+  .nav-container > nav[id^="nav-"],
+  .right-nav-container > nav[id^="nav-"] {
+    width:100%;
+    margin-left:0;
+    white-space:nowrap;
+    gap:clamp(9px, calc(3vw - 18px), 20px);
+    letter-spacing:clamp(1px, calc(.28vw - 1.52px), 2px);
+    font-size:clamp(10.5px, calc(.28vw + 8px), .72rem);
+  }
+}
