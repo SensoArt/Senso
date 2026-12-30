@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="index,follow">
 <title>Independent Art Curator &amp; Curatorial Services | Senso</title>
 <meta name="description" content="Curatorial services by Claudia Alizieri in Barcelona: exhibition curating, critical writing, artist mentoring and cultural programmes for artists, galleries and institutions.">
 <link rel="canonical" href="https://senso-art.com/services.html">
@@ -202,13 +202,13 @@ dialog::backdrop{background:rgba(15,13,9,.43)}#draft{white-space:pre-wrap;overfl
 <div class="ask"><h2 id="work"><span lang="en">Project enquiries</span><span lang="es">Consultas sobre proyectos</span></h2>
 <p><span lang="en">Please share a brief description of the project and any dates you have in mind.</span><span lang="es">Incluye una breve descripción del proyecto y las fechas que tengas en mente.</span></p>
 </div>
-<form autocomplete="off" method="dialog">
+<form autocomplete="on" action="https://formspree.io/f/mgorwree" method="POST"><input type="hidden" name="source" value="Curatorial Services website"><input type="hidden" name="language" value="en">
 <label><span lang="en">Name</span><span lang="es">Nombre</span><input type="text" name="name" required maxlength="100"></label>
 <label><span lang="en">Email</span><span lang="es">Correo electrónico</span><input type="email" name="email" required maxlength="130"></label>
 <label class="long"><span lang="en">Service</span><span lang="es">Servicio</span><select id="service" name="service" required><option value="" data-en="Choose a service" data-es="Elige un servicio">Choose a service</option><option value="exhibitions" data-en="Exhibition Curating" data-es="Comisariado de exposiciones">Exhibition Curating</option><option value="writing" data-en="Curatorial &amp; Critical Writing" data-es="Escritura curatorial y crítica">Curatorial &amp; Critical Writing</option><option value="mentoring" data-en="Artist Development &amp; Mentoring" data-es="Acompañamiento a artistas">Artist Development &amp; Mentoring</option><option value="programme" data-en="Cultural Programme" data-es="Programación cultural">Cultural Programme</option></select></label>
 <label class="long"><span lang="en">Your project</span><span lang="es">Tu proyecto</span><textarea rows="3" name="project" required maxlength="1800"></textarea></label>
-<div class="long"><button class="under" type="submit"><span lang="en">Preview enquiry</span><span lang="es">Ver consulta</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 14 14 2M3 2h11v11"/></svg></button></div>
-<small class="long"><span lang="en">Preview only. This form does not send or save messages.</span><span lang="es">Vista previa. Este formulario no envía ni guarda mensajes.</span></small>
+<div class="long"><button class="under" type="submit"><span lang="en">Send enquiry</span><span lang="es">Enviar consulta</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 14 14 2M3 2h11v11"/></svg></button></div>
+
 </form>
 </section>
 </main>
@@ -227,12 +227,12 @@ dialog::backdrop{background:rgba(15,13,9,.43)}#draft{white-space:pre-wrap;overfl
 </a>
 </div>
 </footer>
-<dialog aria-labelledby="dialogtitle"><h2 id="dialogtitle"><span lang="en">Your enquiry</span><span lang="es">Tu consulta</span></h2><p id="draft"></p><small><span lang="en">Preview only. Nothing has been sent.</span><span lang="es">Vista previa. No se ha enviado nada.</span></small><button class="under" type="button" id="close"><span lang="en">Close</span><span lang="es">Cerrar</span> ×</button></dialog>
+
 <script>
 (() => {
   const root=document.documentElement;
   const form=document.querySelector('#contact form');
-  const dlg=document.querySelector('dialog');
+
   const switches=document.querySelectorAll('[data-set-lang]');
   function setLanguage(lang){
     root.lang=lang;
@@ -255,13 +255,8 @@ dialog::backdrop{background:rgba(15,13,9,.43)}#draft{white-space:pre-wrap;overfl
     form.elements.namedItem('service').value=link.dataset.service;
     if(link.matches(':focus-visible')) form.elements.namedItem('name').focus({preventScroll:true});
   }));
-  form.addEventListener('submit',ev=>{
-    ev.preventDefault();
-    const f=new FormData(form);
-    document.querySelector('#draft').textContent=document.querySelector('#service').selectedOptions[0].textContent+'\n\n'+f.get('project')+'\n\n'+f.get('name')+'\n'+f.get('email');
-    dlg.showModal();
-  });
-  document.querySelector('#close').onclick=()=>dlg.close();
+
+
 })();
 </script>
 </body>
