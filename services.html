@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Services · Claudia Alizieri | Senso</title>
+<link rel="icon" href="favicon.png?v=1000">
+<link rel="stylesheet" href="senso-site-chrome.css">
+<style>
+@font-face{font-family:FuturaLight;src:url('Fonts/futura light bt.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Behind;src:url('Fonts/Behind-The-Nineties-Md-It.otf') format('opentype');font-display:swap}
+.hidden{display:none!important}
+.senso-site-header .home-link{color:#111;font-size:.65rem;letter-spacing:2px;white-space:nowrap;margin-top:2px}
+.senso-site-header .nav-container{min-width:0}
+@media(min-width:901px){.senso-site-header .brand-container{flex:0 0 180px}}
+@media(max-width:900px){html:root{scroll-padding-top:150px}}
+:root{--ink:#171714;--muted:#514f49;--accent:#833828;--rule:#c5c0b9;--space:clamp(38px,6.6vw,104px);--block:clamp(106px,9.7vw,154px);--pad:clamp(32px,4.35vw,76px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:135px}
+body{margin:0;color:var(--ink);background:#fff;font-family:FuturaLight,Futura,'Century Gothic',Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;font-size:clamp(18px,1.36vw,22px);line-height:1.55}
+html:lang(en) span[lang=es],html:lang(es) span[lang=en]{display:none}
+main img{display:block;width:100%;height:auto}
+h1,h2,figure,p{margin:0}
+a,button{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;border:0;border-radius:0;color:inherit;background:transparent;padding:0}
+button,select{cursor:pointer}
+main a,main button{transition:color .22s}
+main a:hover,main button:hover,dialog button:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.under svg{display:block;width:.85em;height:.85em;stroke:currentColor;fill:none;stroke-width:1.25}
+main{width:min(calc(100% - var(--pad) * 2),1420px);margin-inline:auto}
+h1,h2{font-family:Behind,Georgia,serif;font-weight:400;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(55px,5.25vw,80px)}
+h2{font-size:clamp(36px,3.25vw,54px);margin-bottom:clamp(21px,2vw,34px)}
+.intro,.pair{display:grid;grid-template-columns:55fr 45fr;gap:var(--space);align-items:center}
+.intro{padding-block:clamp(54px,5.55vw,94px) clamp(52px,4.85vw,86px)}
+.lead{padding-top:6px;line-height:1.36}
+.lead p{font-size:clamp(20px,1.64vw,27px);margin-bottom:6px;text-wrap:balance}
+.by{font-size:clamp(15px,1.15vw,19px);color:var(--muted);display:block;text-wrap:pretty}
+.by span[aria-hidden]{margin-inline:2px}
+.services{display:grid;gap:var(--block)}
+.pair>*{min-width:0}
+.services .pair:nth-child(even){grid-template-columns:45fr 55fr}
+.services .pair:nth-child(even) figure{order:2}
+.copy{max-width:29em;padding-block:12px}
+.copy p{text-wrap:pretty}
+.copy p+p{margin-top:.7em}
+.under{display:inline-flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid currentColor;font-size:clamp(16px,1.2vw,19px);line-height:1.5;padding:7px 0 6px;margin-top:clamp(18px,1.65vw,26px)}
+.under svg{width:.74em;height:.74em;stroke-width:1.4;transition:transform .22s}
+.under:hover svg{transform:translate(2px,-2px)}
+#writing img{max-width:clamp(460px,40.5vw,660px);margin-left:auto}
+#mentoring img{width:auto;max-width:100%;max-height:clamp(500px,48vw,740px);margin-inline:auto}
+.profile{margin-top:calc(var(--block) * 1.18)}
+.profile figure{width:88%;justify-self:center}
+.profile h2{margin-bottom:14px}
+.profile .role{font-size:clamp(16px,1.2vw,20px);line-height:1.42;color:var(--muted);margin-bottom:24px}
+.contact{display:grid;grid-template-columns:45fr 55fr;gap:var(--space);margin:calc(var(--block)*1.1) auto var(--block);align-items:start}
+.ask p{max-width:19em;text-wrap:pretty}
+form{display:grid;grid-template-columns:1fr 1fr;gap:25px 32px;width:100%;max-width:730px}
+label,form>*{min-width:0;display:block}
+label{font-size:16px}
+input,textarea,select{width:100%;display:block;min-width:0;border-bottom:1px solid var(--rule);padding:7px 0;font-size:18px}
+select{max-width:100%}textarea{resize:vertical}
+.long{grid-column:1/-1}
+form .under{margin-top:0}
+small{font-size:15px;color:var(--muted);display:block}
+dialog{background:white;border:none;width:min(510px,90vw);padding:clamp(26px,4vw,48px);color:var(--ink)}
+dialog::backdrop{background:rgba(15,13,9,.43)}#draft{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:24px}
+@media(max-width:1050px){
+ .pair,.intro,.services .pair:nth-child(even),.contact{grid-template-columns:1fr 1fr}
+ :root{--space:4.7vw}
+ .intro{padding-block:49px}
+ .copy{padding:0}
+ #mentoring img{max-height:55vw}
+ .profile figure{width:100%}
+}
+@media(max-width:760px){
+ :root{--pad:clamp(20px,5.4vw,38px);--block:85px}
+ main{width:min(550px,calc(100% - var(--pad) * 2))}
+ .intro,.pair,.services .pair:nth-child(even),.contact{display:flex;flex-direction:column;align-items:stretch;gap:30px}
+ .intro{padding:36px 0 39px;gap:20px}
+ .lead{padding:0}
+ .lead p{font-size:20px;text-wrap:pretty;line-height:1.3;margin-bottom:8px}
+ .by{font-size:16px;line-height:1.38;text-wrap:balance}
+ h1{font-size:53px}
+ h2{font-size:clamp(33px,8.75vw,41px);margin-bottom:17px}
+ .services .pair:nth-child(even) figure{order:0}
+ #writing img{max-width:none}
+ #mentoring img{max-height:clamp(402px,112vw,600px)}
+ .profile{margin-top:98px}
+ .profile .role{font-size:16px;margin-bottom:18px}
+ .contact{margin:90px auto 80px;gap:38px}
+ .ask p{max-width:none}
+ form{grid-template-columns:minmax(0,1fr);row-gap:23px}
+ .under{font-size:17px;margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="senso-mobile-only.css?v=20261130-final2">
+<link rel="stylesheet" href="services-menu.css">
+<script src="senso-analytics.js" defer></script>
+<script src="senso-mobile-only.js?v=20261130-final2" defer></script>
+</head>
+<body>
+<header class="senso-site-header">
+<div class="brand-container"><a class="home-link" href="index.html">← HOME</a></div>
+<div class="nav-container">
+<div aria-label="Language | Idioma" class="lang-switch">
+<button aria-pressed="true" class="lang-btn active" data-set-lang="en" type="button">EN</button>
+      |
+      <button aria-pressed="false" class="lang-btn" data-set-lang="es" type="button">ES</button>
+</div>
+<nav aria-label="Primary navigation" id="nav-en">
+<a href="about.html">About</a>
+<a href="exhibitions.html">Exhibitions</a>
+<a href="artists.html">Artists</a>
+<a href="catalogue.html">Gallery</a>
+<a href="art-consulting.html">Art Consulting</a>
+<a href="studio.html">Studio</a>
+<a aria-current="page" href="services.html">Services</a>
+<a href="journal.html">Journal</a>
+<a href="contacts.html">Contacts</a>
+</nav>
+<nav aria-label="Navegación principal" class="hidden" id="nav-es">
+<a href="about.html">Quiénes somos</a>
+<a href="exhibitions.html">Exposiciones</a>
+<a href="artists.html">Artistas</a>
+<a href="catalogue.html">Galería</a>
+<a href="asesoria-de-arte.html">Asesoría de Arte</a>
+<a href="studio.html">Senso Studio</a>
+<a aria-current="page" href="services.html">Servicios</a>
+<a href="journal.html">Journal</a>
+<a href="contacts.html">Contacto</a>
+</nav>
+</div>
+</header>
+<main>
+<div class="intro">
+<h1><span lang="en">services</span><span lang="es">servicios</span></h1>
+<div class="lead">
+<p><span lang="en">For artists, galleries and cultural institutions.</span><span lang="es">Para artistas, galerías e instituciones culturales.</span></p>
+<a class="by" href="#claudia">Claudia Alizieri <span aria-hidden="true">·</span> <span lang="en">Independent Curator &amp; Creative Director of Senso</span><span lang="es">Comisaria independiente y directora creativa de Senso</span></a>
+</div></div>
+<div class="services"><section id="exhibitions" class="pair" aria-labelledby="exhibitions-title">
+      <figure><img src="services-images/exhibition-curating.webp" width="1189" height="1017" fetchpriority="high" alt="Claudia Alizieri between two paintings in burgundy and ochre." data-es="Claudia Alizieri entre dos pinturas en tonos burdeos y ocre." data-en="Claudia Alizieri between two paintings in burgundy and ochre."></figure>
+      <div class="copy">
+        <h2 id="exhibitions-title"><span lang="en">Exhibition Curating</span><span lang="es">Comisariado de exposiciones</span></h2>
+        <p><span lang="en">I curate solo and group exhibitions for galleries, institutions and independent spaces.</span><span lang="es">Comisario exposiciones individuales y colectivas para galerías, instituciones y espacios independientes.</span></p>
+        <p><span lang="en">I work closely with artists to develop the exhibition concept, select the works and decide how they will be seen together, from the first view of the room to the final installation.</span><span lang="es">En diálogo con los artistas desarrollo el concepto de la exposición, selecciono las obras y estudio cómo se relacionan entre sí y con el espacio, desde la primera visita a la sala hasta el montaje.</span></p>
+        <a href="#contact" class="under enquiry" data-service="exhibitions"><span lang="en">Enquire</span><span lang="es">Consultar</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 14 14 2M3 2h11v11"/></svg></a>
+      </div>
+    </section><section id="writing" class="pair" aria-labelledby="writing-title">
+      <figure><img src="services-images/curatorial-writing.webp" width="1254" height="1254" loading="lazy" decoding="async" alt="An open art book and a black pen beside a cup of coffee and a laptop." data-es="Un libro de arte abierto y un bolígrafo negro junto a una taza de café y un portátil." data-en="An open art book and a black pen beside a cup of coffee and a laptop."></figure>
+      <div class="copy">
+        <h2 id="writing-title"><span lang="en">Curatorial &amp; Critical Writing</span><span lang="es">Escritura curatorial y crítica</span></h2>
+        <p><span lang="en">I write curatorial and critical texts, artist statements and editorial content for exhibitions, catalogues and publications.</span><span lang="es">Escribo textos curatoriales y críticos, declaraciones de artista y contenidos editoriales para exposiciones, catálogos y publicaciones.</span></p>
+        <p><span lang="en">My work begins with a close engagement with the artist’s practice, seeking to articulate the ideas, questions and nuances behind the work without limiting its interpretation.</span><span lang="es">Parto de un estudio cercano de la práctica del artista para dar voz a las ideas, preguntas y matices que hay detrás de la obra, dejando abierta su interpretación.</span></p>
+        <a href="#contact" class="under enquiry" data-service="writing"><span lang="en">Enquire</span><span lang="es">Consultar</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 14 14 2M3 2h11v11"/></svg></a>
+      </div>
+    </section><section id="mentoring" class="pair" aria-labelledby="mentoring-title">
+      <figure><img src="services-images/artist-mentoring.webp" width="912" height="1604" loading="lazy" decoding="async" alt="An artist working on a canvas, with brushes and a palette beside her." data-es="Una artista trabaja sobre un lienzo junto a su paleta y sus pinceles." data-en="An artist working on a canvas, with brushes and a palette beside her."></figure>
+      <div class="copy">
+        <h2 id="mentoring-title"><span lang="en">Artist Development &amp; Mentoring</span><span lang="es">Acompañamiento a artistas</span></h2>
+        <p><span lang="en">In one-to-one sessions, we look at your work together and discuss where you want to take it next.</span><span lang="es">En sesiones individuales, miramos tu obra y hablamos de hacia dónde te gustaría llevar tu práctica.</span></p>
+        <p><span lang="en">We might edit a portfolio, decide how to present a new body of work or identify exhibitions and galleries that share your interests.</span><span lang="es">Podemos revisar tu dosier, decidir cómo presentar una nueva serie o identificar exposiciones y galerías afines a tu investigación.</span></p>
+        <a href="#contact" class="under enquiry" data-service="mentoring"><span lang="en">Enquire</span><span lang="es">Consultar</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 14 14 2M3 2h11v11"/></svg></a>
+      </div>
+    </section><section id="programme" class="pair" aria-labelledby="programme-title">
+      <figure><img src="services-images/cultural-programme.webp" width="2048" height="1365" loading="lazy" decoding="async" alt="Visitors applauding at an exhibition surrounded by large paintings." data-es="El público aplaude durante una exposición, entre pinturas de gran formato." data-en="Visitors applauding at an exhibition surrounded by large paintings."></figure>
+      <div class="copy">
+        <h2 id="programme-title"><span lang="en">Cultural Programme</span><span lang="es">Programación cultural</span></h2>
+        <p><span lang="en">I develop public programmes with galleries and cultural institutions, often around a particular exhibition or a question raised by an artwork.</span><span lang="es">Desarrollo programas públicos con galerías e instituciones culturales, a menudo a partir de una exposición o de una pregunta que plantea una obra.</span></p>
+        <p><span lang="en">A programme might bring an artist into conversation with a writer, open the gallery to a guided visit or gather several voices around a shared theme.</span><span lang="es">Un programa puede tomar la forma de una conversación entre un artista y una escritora, una visita comentada o una mesa redonda en torno a un tema común.</span></p>
+        <a href="#contact" class="under enquiry" data-service="programme"><span lang="en">Enquire</span><span lang="es">Consultar</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 14 14 2M3 2h11v11"/></svg></a>
+      </div>
+    </section></div>
+<section id="claudia" class="pair profile" aria-labelledby="name">
+<figure><img src="services-images/claudia-alizieri.webp" width="2048" height="1365" loading="lazy" decoding="async" alt="Claudia Alizieri in conversation in front of two paintings." data-en="Claudia Alizieri in conversation in front of two paintings." data-es="Claudia Alizieri conversa delante de dos pinturas."></figure>
+<div class="copy">
+<h2 id="name">Claudia Alizieri</h2>
+<p class="role"><span lang="en">Independent Curator</span><span lang="es">Comisaria independiente</span><br><span lang="en">Co-Founder &amp; Creative Director, Senso</span><span lang="es">Cofundadora y directora creativa de Senso</span></p>
+<p><span lang="en">My curatorial research unfolds around the relationships that take shape between artistic practices, artworks, space and individual experience.</span><span lang="es">Mi investigación curatorial se articula en torno a las relaciones que surgen entre las prácticas artísticas, las obras, el espacio y la experiencia individual.</span></p>
+<div class="works"><a class="under" href="exhibitions.html"><span lang="en">Selected exhibitions</span><span lang="es">Exposiciones seleccionadas</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 14 14 2M3 2h11v11"/></svg></a></div>
+</div></section>
+<section class="contact" id="contact" aria-labelledby="work">
+<div class="ask"><h2 id="work"><span lang="en">Let’s work together.</span><span lang="es">Trabajemos juntos.</span></h2>
+<p><span lang="en">Tell me a little about your project and the dates you have in mind.</span><span lang="es">Cuéntame en qué estás trabajando y qué fechas tienes en mente.</span></p>
+</div>
+<form autocomplete="off" method="dialog">
+<label><span lang="en">Name</span><span lang="es">Nombre</span><input type="text" name="name" required maxlength="100"></label>
+<label><span lang="en">Email</span><span lang="es">Correo electrónico</span><input type="email" name="email" required maxlength="130"></label>
+<label class="long"><span lang="en">Service</span><span lang="es">Servicio</span><select id="service" name="service" required><option value="" data-en="Choose a service" data-es="Elige un servicio">Choose a service</option><option value="exhibitions" data-en="Exhibition Curating" data-es="Comisariado de exposiciones">Exhibition Curating</option><option value="writing" data-en="Curatorial &amp; Critical Writing" data-es="Escritura curatorial y crítica">Curatorial &amp; Critical Writing</option><option value="mentoring" data-en="Artist Development &amp; Mentoring" data-es="Acompañamiento a artistas">Artist Development &amp; Mentoring</option><option value="programme" data-en="Cultural Programme" data-es="Programación cultural">Cultural Programme</option></select></label>
+<label class="long"><span lang="en">Your project</span><span lang="es">Tu proyecto</span><textarea rows="3" name="project" required maxlength="1800"></textarea></label>
+<div class="long"><button class="under" type="submit"><span lang="en">Preview enquiry</span><span lang="es">Ver consulta</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 14 14 2M3 2h11v11"/></svg></button></div>
+<small class="long"><span lang="en">Preview only. This form does not send or save messages.</span><span lang="es">Vista previa. Este formulario no envía ni guarda mensajes.</span></small>
+</form>
+</section>
+</main>
+<footer class="senso-site-footer">
+<div class="footer-left">
+    © 2026 Senso Art. All rights reserved.
+  </div>
+<div class="footer-socials">
+<a aria-label="LinkedIn" href="https://www.linkedin.com/company/sensoartbarcelona" rel="noopener noreferrer" target="_blank">
+<svg viewbox="0 0 24 24"><path d="M19 2H5a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3Z M6.5 9.5H9V18H6.5Z M7.75 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Z M11 9.5h2.5v1.15c.5-.8 1.4-1.4 2.65-1.4 2.55 0 3.35 1.65 3.35 4V18H17v-4.2c0-1.2-.3-2.1-1.68-2.1-1.32 0-1.82.95-1.82 2.1V18H11Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+</a>
+<a aria-label="Instagram" href="https://www.instagram.com/senso_art_/" rel="noopener noreferrer" target="_blank">
+<svg viewbox="0 0 24 24">
+<path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path>
+</svg>
+</a>
+</div>
+</footer>
+<dialog aria-labelledby="dialogtitle"><h2 id="dialogtitle"><span lang="en">Your enquiry</span><span lang="es">Tu consulta</span></h2><p id="draft"></p><small><span lang="en">Preview only. Nothing has been sent.</span><span lang="es">Vista previa. No se ha enviado nada.</span></small><button class="under" type="button" id="close"><span lang="en">Close</span><span lang="es">Cerrar</span> ×</button></dialog>
+<script>
+(() => {
+  const root=document.documentElement;
+  const form=document.querySelector('#contact form');
+  const dlg=document.querySelector('dialog');
+  const switches=document.querySelectorAll('[data-set-lang]');
+  function setLanguage(lang){
+    root.lang=lang;
+    document.title=(lang==='es'?'Servicios':'Services')+' · Claudia Alizieri | Senso';
+    switches.forEach(button=>{
+      const active=button.dataset.setLang===lang;
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-pressed',String(active));
+      document.getElementById('nav-'+button.dataset.setLang).classList.toggle('hidden',!active);
+    });
+    form.querySelectorAll('option').forEach(el=>el.textContent=el.dataset[lang]);
+    document.querySelectorAll('main img').forEach(el=>el.alt=el.dataset[lang]);
+    try{localStorage.setItem('senso_lang',lang)}catch(e){}
+  }
+  const url=new URL(location.href);
+  let initial=url.searchParams.get('lang');
+  if(initial!=='en'&&initial!=='es'){
+    try{initial=localStorage.getItem('senso_lang')}catch(e){}
+  }
+  setLanguage(initial==='es'?'es':'en');
+  switches.forEach(button=>button.addEventListener('click',()=>{
+    setLanguage(button.dataset.setLang);
+    const current=new URL(location.href);
+    if(current.searchParams.has('lang')){
+      current.searchParams.set('lang',root.lang);
+      history.replaceState(history.state,'',current);
+    }
+  }));
+  document.querySelectorAll('.enquiry').forEach(link=>link.addEventListener('click',()=>{
+    form.elements.namedItem('service').value=link.dataset.service;
+  }));
+  form.addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const f=new FormData(form);
+    document.querySelector('#draft').textContent=document.querySelector('#service').selectedOptions[0].textContent+'\n\n'+f.get('project')+'\n\n'+f.get('name')+'\n'+f.get('email');
+    dlg.showModal();
+  });
+  document.querySelector('#close').onclick=()=>dlg.close();
+})();
+</script>
+</body>
+</html>
