@@ -7,6 +7,9 @@
 <title>Independent Art Curator &amp; Curatorial Services | Senso</title>
 <meta name="description" content="Curatorial services by Claudia Alizieri in Barcelona: exhibition curating, critical writing, artist mentoring and cultural programmes for artists, galleries and institutions.">
 <link rel="canonical" href="https://senso-art.com/services.html">
+<link rel="alternate" hreflang="en" href="https://senso-art.com/services.html">
+<link rel="alternate" hreflang="es" href="https://senso-art.com/servicios.html">
+<link rel="alternate" hreflang="x-default" href="https://senso-art.com/services.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Senso Art">
 <meta property="og:title" content="Independent Art Curator &amp; Curatorial Services | Senso">
@@ -145,7 +148,7 @@ dialog::backdrop{background:rgba(15,13,9,.43)}#draft{white-space:pre-wrap;overfl
 <a href="catalogue.html">Galería</a>
 <a href="asesoria-de-arte.html">Asesoría de Arte</a>
 <a href="studio.html">Senso Studio</a>
-<a aria-current="page" href="services.html">Servicios</a>
+<a aria-current="page" href="servicios.html">Servicios</a>
 <a href="journal.html">Journal</a>
 <a href="contacts.html">Contacto</a>
 </nav>
@@ -246,19 +249,8 @@ dialog::backdrop{background:rgba(15,13,9,.43)}#draft{white-space:pre-wrap;overfl
     try{localStorage.setItem('senso_lang',lang)}catch(e){}
   }
   const url=new URL(location.href);
-  let initial=url.searchParams.get('lang');
-  if(initial!=='en'&&initial!=='es'){
-    try{initial=localStorage.getItem('senso_lang')}catch(e){}
-  }
-  setLanguage(initial==='es'?'es':'en');
-  switches.forEach(button=>button.addEventListener('click',()=>{
-    setLanguage(button.dataset.setLang);
-    const current=new URL(location.href);
-    if(current.searchParams.has('lang')){
-      current.searchParams.set('lang',root.lang);
-      history.replaceState(history.state,'',current);
-    }
-  }));
+  setLanguage(location.pathname.endsWith('/servicios.html')?'es':'en');
+  switches.forEach(button=>button.addEventListener('click',()=>{location.href=button.dataset.setLang==='es'?'servicios.html':'services.html';}));
   document.querySelectorAll('.enquiry').forEach(link=>link.addEventListener('click',()=>{
     form.elements.namedItem('service').value=link.dataset.service;
     if(link.matches(':focus-visible')) form.elements.namedItem('name').focus({preventScroll:true});
