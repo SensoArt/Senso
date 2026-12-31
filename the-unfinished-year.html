@@ -157,6 +157,42 @@
             opacity:.85;
         }
 
+        .reader-figure {
+            margin:0 0 35px;
+            scroll-margin-top:clamp(90px, 17vh, 160px);
+        }
+
+        .reader-photo {
+            position:relative;
+            overflow:hidden;
+            aspect-ratio:4/3;
+        }
+
+        .reader-photo img {
+            position:absolute;
+            width:144%;
+            height:auto;
+            left:-22%;
+            top:-10%;
+        }
+
+        .reader-figure figcaption {
+            margin-top:12px;
+            color:#555;
+            font-size:.8125rem;
+            line-height:1.55;
+            letter-spacing:.01em;
+            text-wrap:pretty;
+        }
+
+        .reader-figure cite { color:#222; }
+        .reader-figure .credit { white-space:nowrap; }
+
+        @media (max-width:540px) {
+            .reader-photo { aspect-ratio:1/1; }
+            .reader-photo img { top:-7%; }
+        }
+
         .reader-footer {
             display:flex;
             justify-content:space-between;
@@ -297,7 +333,47 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
                     <p>Nella storia dell'arte, l'incompiutezza ha assunto un valore sorprendentemente diverso. Già nel I secolo d.C., Plinio il Vecchio osservava come alcune opere rimaste incompiute suscitassero un'ammirazione persino maggiore di quelle terminate, poiché lasciavano intravedere il pensiero dell'artista. A distanza di quasi duemila anni, continuiamo a provare una particolare fascinazione davanti a queste opere.</p>
 
                     <p>Chiunque abbia osservato i Prigioni di Michelangelo alla Galleria dell'Accademia di Firenze conosce la singolarità di questa esperienza. I corpi emergono dal marmo, alcune parti sono già definite con precisione anatomica, altre rimangono indistinguibili dalla materia che le circonda. Lo sguardo si sofferma soprattutto in quei punti in cui diventa difficile stabilire dove termini il corpo e dove cominci la pietra. È lì che la scultura sembra ancora accadere.</p>
+                </div>
 
+                <div class="lang-en" lang="en">
+                    <p>There is something curious about the way we behave in the last few days of December. We begin to look at our lives as though they were a work of art we were about to hand over. We go back over what we have done, measure the distance between our intentions in January and what we have managed to achieve, and give particular weight to everything we have left unfinished. It seems to matter very little that on the first day of the new year much of it will be exactly as we left it. We need that date to give shape to the time that has passed.</p>
+
+                    <p>Throughout the history of art, the unfinished has taken on a surprisingly different value. As early as the first century AD, Pliny the Elder observed that certain works left unfinished aroused even greater admiration than those brought to completion, because they offered a glimpse into the artist’s mind. Nearly two thousand years later, these works still hold a particular fascination for us.</p>
+
+                    <p>Anyone who has seen Michelangelo’s Prisoners at the Galleria dell’Accademia in Florence will know just how singular an experience it is. As the bodies emerge from the marble, passages of anatomical precision give way to others barely distinguishable from the material around them. The eye lingers above all on those places where it becomes difficult to tell where the body ends and the stone begins. It is here that the sculpture still seems to be happening.</p>
+                </div>
+
+                <div class="lang-es hidden" lang="es">
+                    <p>Hay algo curioso en nuestra manera de comportarnos durante los últimos días de diciembre. Empezamos a mirar nuestra vida como si fuera una obra que estamos a punto de entregar. Repasamos lo que hemos hecho, medimos la distancia entre los propósitos de enero y los resultados obtenidos, damos un peso especial a todo lo que ha quedado a medias. Parece importar poco que muchas de esas cosas vayan a seguir exactamente igual el primer día del año siguiente. Necesitamos esa fecha para dar forma al tiempo transcurrido.</p>
+
+                    <p>En la historia del arte, lo inacabado ha adquirido un valor sorprendentemente distinto. Ya en el siglo I d. C., Plinio el Viejo observaba que algunas obras inacabadas despertaban incluso más admiración que las terminadas, pues dejaban entrever el pensamiento del artista. Casi dos mil años después, estas obras siguen ejerciendo sobre nosotros una fascinación particular.</p>
+
+                    <p>Quien se haya detenido ante los Prisioneros de Miguel Ángel en la Galleria dell’Accademia de Florencia conoce la singularidad de esta experiencia. Los cuerpos emergen del mármol con zonas ya definidas con precisión anatómica y otras que apenas se distinguen de la materia que las rodea. La mirada se detiene sobre todo en aquellos puntos en los que resulta difícil precisar dónde termina el cuerpo y dónde empieza la piedra. Es ahí donde la escultura parece seguir sucediendo.</p>
+                </div>
+
+                <figure class="reader-figure" id="atlante">
+                    <div class="reader-photo">
+                        <img src="https://www.galleriaaccademiafirenze.it/wp-content/uploads/2025/07/1914-1080-Michelangelo-Prigioni-Atlante-ph-A-Quattrone-04-1-768x1024.jpg"
+                             width="768" height="1024" referrerpolicy="no-referrer"
+                             alt="The shoulder and torso of Michelangelo’s Atlas emerge from a block of rough marble.">
+                    </div>
+                    <figcaption>
+                        <span class="lang-it hidden" lang="it" data-alt="La spalla e il busto dell’Atlante emergono dal blocco di marmo grezzo.">
+                            Michelangelo Buonarroti, <cite>Atlante</cite> (particolare), 1530–1534 ca.<br>
+                            Marmo, h 277 cm. Galleria dell’Accademia di Firenze. <span class="credit">Foto di A. Quattrone</span>
+                        </span>
+                        <span class="lang-en" lang="en" data-alt="The shoulder and torso of Michelangelo’s Atlas emerge from a block of rough marble.">
+                            Michelangelo Buonarroti, <cite>Atlas</cite> (detail), c. 1530–1534.<br>
+                            Marble, 277 cm high. Galleria dell’Accademia di Firenze. <span class="credit">Photograph by A. Quattrone</span>
+                        </span>
+                        <span class="lang-es hidden" lang="es" data-alt="El hombro y el torso del Atlante emergen del bloque de mármol en bruto.">
+                            Miguel Ángel Buonarroti, <cite>Atlante</cite> (detalle), ca. 1530–1534.<br>
+                            Mármol, 277 cm de altura. Galleria dell’Accademia di Firenze. <span class="credit">Fotografía de A. Quattrone</span>
+                        </span>
+                    </figcaption>
+                </figure>
+
+                <div class="lang-it hidden" lang="it">
                     <p>Destinate originariamente al monumento funebre di Giulio II, queste figure sono giunte fino a noi in una condizione diversa da quella per cui erano state concepite. Oggi, immaginare qualcuno che riprenda in mano lo scalpello per completarle ci sembrerebbe quasi un atto di vandalismo. Nel corso dei secoli, la loro incompiutezza ha acquisito un valore tale da diventare inseparabile dalla loro bellezza.</p>
 
                     <p>C'è una particolare intimità nell'osservare un'opera incompiuta. Le esitazioni dell'artista sono ancora riconoscibili, le correzioni rimangono visibili, diverse possibilità sembrano convivere sulla stessa superficie prima che una scelta definitiva intervenga a escludere le altre. Pensiamo al fascino dei disegni preparatori, degli schizzi di un architetto, delle prime pagine di un manoscritto. Ci interessa osservare il momento in cui un'intuizione comincia a prendere consistenza, quando diverse direzioni sono ancora percorribili.</p>
@@ -312,12 +388,6 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
                 </div>
 
                 <div class="lang-en" lang="en">
-                    <p>There is something curious about the way we behave in the last few days of December. We begin to look at our lives as though they were a work of art we were about to hand over. We go back over what we have done, measure the distance between our intentions in January and what we have managed to achieve, and give particular weight to everything we have left unfinished. It seems to matter very little that on the first day of the new year much of it will be exactly as we left it. We need that date to give shape to the time that has passed.</p>
-
-                    <p>Throughout the history of art, the unfinished has taken on a surprisingly different value. As early as the first century AD, Pliny the Elder observed that certain works left unfinished aroused even greater admiration than those brought to completion, because they offered a glimpse into the artist’s mind. Nearly two thousand years later, these works still hold a particular fascination for us.</p>
-
-                    <p>Anyone who has seen Michelangelo’s Prisoners at the Galleria dell’Accademia in Florence will know just how singular an experience it is. As the bodies emerge from the marble, passages of anatomical precision give way to others barely distinguishable from the material around them. The eye lingers above all on those places where it becomes difficult to tell where the body ends and the stone begins. It is here that the sculpture still seems to be happening.</p>
-
                     <p>Originally intended for the tomb of Julius II, these figures have come down to us in a state quite different from the one envisaged for them. Today, the very idea of someone taking up a chisel again to finish them would strike us as bordering on vandalism. Over the centuries we have come to value their unfinished state so highly that it has become inseparable from their beauty.</p>
 
                     <p>There is a particular intimacy to looking at an unfinished work. We can still make out the artist’s hesitations and see the corrections. Several possibilities seem to coexist on the same surface in the moments before a final choice rules out all the others. Think of the appeal of preparatory drawings, an architect’s sketches, the opening pages of a manuscript. What interests us is the moment an idea begins to take shape, when it might still go in any number of directions.</p>
@@ -332,12 +402,6 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
                 </div>
 
                 <div class="lang-es hidden" lang="es">
-                    <p>Hay algo curioso en nuestra manera de comportarnos durante los últimos días de diciembre. Empezamos a mirar nuestra vida como si fuera una obra que estamos a punto de entregar. Repasamos lo que hemos hecho, medimos la distancia entre los propósitos de enero y los resultados obtenidos, damos un peso especial a todo lo que ha quedado a medias. Parece importar poco que muchas de esas cosas vayan a seguir exactamente igual el primer día del año siguiente. Necesitamos esa fecha para dar forma al tiempo transcurrido.</p>
-
-                    <p>En la historia del arte, lo inacabado ha adquirido un valor sorprendentemente distinto. Ya en el siglo I d. C., Plinio el Viejo observaba que algunas obras inacabadas despertaban incluso más admiración que las terminadas, pues dejaban entrever el pensamiento del artista. Casi dos mil años después, estas obras siguen ejerciendo sobre nosotros una fascinación particular.</p>
-
-                    <p>Quien se haya detenido ante los Prisioneros de Miguel Ángel en la Galleria dell’Accademia de Florencia conoce la singularidad de esta experiencia. Los cuerpos emergen del mármol con zonas ya definidas con precisión anatómica y otras que apenas se distinguen de la materia que las rodea. La mirada se detiene sobre todo en aquellos puntos en los que resulta difícil precisar dónde termina el cuerpo y dónde empieza la piedra. Es ahí donde la escultura parece seguir sucediendo.</p>
-
                     <p>Destinadas en un principio al monumento funerario de Julio II, estas figuras han llegado hasta nosotros en un estado distinto del que se había previsto para ellas. Hoy, la sola idea de que alguien volviera a empuñar el cincel para terminarlas nos parecería casi un acto de vandalismo. Con el paso de los siglos, su condición de obras inacabadas ha adquirido tal valor que se ha vuelto inseparable de su belleza.</p>
 
                     <p>Hay una intimidad muy particular en el acto de contemplar una obra inacabada. Aún se reconocen las vacilaciones del artista, las correcciones siguen a la vista, varias posibilidades parecen convivir sobre una misma superficie antes de que una elección definitiva descarte las demás. Pensemos en el atractivo de los dibujos preparatorios, de los bocetos de un arquitecto, de las primeras páginas de un manuscrito. Nos interesa observar el momento en que una intuición empieza a cobrar forma, cuando aún es posible tomar distintos caminos.</p>
@@ -371,6 +435,7 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
         function setLang(lang) {
             currentLang = lang;
             document.documentElement.lang = lang;
+            document.querySelector("#atlante img").alt = document.querySelector(`#atlante .lang-${lang}`).dataset.alt;
             localStorage.setItem('senso_lang', lang);
 
             document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
