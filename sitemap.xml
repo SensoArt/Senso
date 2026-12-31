@@ -39,7 +39,7 @@
 
   <url>
     <loc>https://senso-art.com/journal.html</loc>
-    <lastmod>2026-10-06</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.80</priority>
   </url>
 
@@ -166,5 +166,9 @@
   <url>
     <loc>https://senso-art.com/servicios.html</loc>
     <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://senso-art.com/the-unfinished-year.html</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>
