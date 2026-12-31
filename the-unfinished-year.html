@@ -186,9 +186,11 @@
         }
 
         .reader-figure cite { color:#222; }
-        .reader-figure .credit { white-space:nowrap; }
+        .reader-figure .date, .reader-figure .credit { white-space:nowrap; }
 
         @media (max-width:540px) {
+            .reader-figure figcaption { font-size:.75rem; letter-spacing:normal; }
+            .reader-figure .credit { display:block; }
             .reader-photo { aspect-ratio:1/1; }
             .reader-photo img { top:-7%; }
         }
@@ -359,15 +361,15 @@ nav a.active-link::after,nav a[aria-current="page"]::after{width:100%!important}
                     </div>
                     <figcaption>
                         <span class="lang-it hidden" lang="it" data-alt="La spalla e il busto dell’Atlante emergono dal blocco di marmo grezzo.">
-                            Michelangelo Buonarroti, <cite>Atlante</cite> (particolare), 1530–1534 ca.<br>
+                            Michelangelo Buonarroti, <cite>Atlante</cite> (particolare), <span class="date">1530–1534 ca.</span><br>
                             Marmo, h 277 cm. Galleria dell’Accademia di Firenze. <span class="credit">Foto di A. Quattrone</span>
                         </span>
                         <span class="lang-en" lang="en" data-alt="The shoulder and torso of Michelangelo’s Atlas emerge from a block of rough marble.">
-                            Michelangelo Buonarroti, <cite>Atlas</cite> (detail), c. 1530–1534.<br>
+                            Michelangelo Buonarroti, <cite>Atlas</cite> (detail), <span class="date">c. 1530–1534.</span><br>
                             Marble, 277 cm high. Galleria dell’Accademia di Firenze. <span class="credit">Photograph by A. Quattrone</span>
                         </span>
                         <span class="lang-es hidden" lang="es" data-alt="El hombro y el torso del Atlante emergen del bloque de mármol en bruto.">
-                            Miguel Ángel Buonarroti, <cite>Atlante</cite> (detalle), ca. 1530–1534.<br>
+                            Miguel Ángel Buonarroti, <cite>Atlante</cite> (detalle), <span class="date">ca. 1530–1534.</span><br>
                             Mármol, 277 cm de altura. Galleria dell’Accademia di Firenze. <span class="credit">Fotografía de A. Quattrone</span>
                         </span>
                     </figcaption>
