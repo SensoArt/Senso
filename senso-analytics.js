@@ -38,7 +38,7 @@
   const artistProfiles=new Set([
     'albert-madaula','arantxa-martinez-dugas','carlotta-valentinis','catherine-parra','davide-ciaramella',
     'davide-disena','lucia-cheves','paolo-agostini','rafael-nuesi','rahim-el',
-    'raul-del-chano','teresa-moreno','valentina-bobbo'
+    'raul-del-chano','teresa-moreno'
   ]);
   const formFunnels=new Map([
     ['art-consulting',['consulting-form','consulting_enquiry']],
@@ -53,6 +53,10 @@
   ]);
   const artworkViewRatio=.5;
   const artworkViewMs=1000;
+  // These values are form locations, not acquisition sources. Preserve
+  // the existing Formspree "source" field (used by inbound reception).
+  const invalidAcquisitionSources=new Set(['available works','home — selected works of the month']);
+  const isInvalidAcquisitionSource=value=>invalidAcquisitionSources.has(String(value||'').trim().toLowerCase());
   const dataLayer=window.dataLayer=window.dataLayer||[];
   const scrollMarks=new Set();
   const formVisits=new WeakMap();
@@ -89,6 +93,7 @@
     const p=path.toLowerCase();
     if(/studio/.test(p)) return 'studio';
     if(/art-consulting|asesoria-de-arte/.test(p)) return 'art_consulting';
+    if(/^(services|servicios)$/.test(pageSlug)) return 'curatorial_services';
     if(pageSlug==='catalogue'||artistProfiles.has(pageSlug)) return 'collect_art';
     if(/exhibitions|exposiciones|principium|resonance\.html/.test(p)) return 'exhibitions';
     if(/journal|abitare-larte|on-opening|the-need-for-beauty|resonance-journal/.test(p)) return 'journal';
@@ -131,8 +136,9 @@
 
   function attribution(){
     const qs=new URLSearchParams(location.search);
+    const invalidSource=isInvalidAcquisitionSource(qs.get('utm_source'));
     const incoming={
-      utm_source:safeText(qs.get('utm_source'),80),
+      utm_source:invalidSource?undefined:safeText(qs.get('utm_source'),80),
       utm_medium:safeText(qs.get('utm_medium'),80),
       utm_campaign:safeText(qs.get('utm_campaign'),120),
       utm_content:safeText(qs.get('utm_content'),120),
@@ -140,11 +146,17 @@
       gclid:safeText(qs.get('gclid'),120),
       fbclid:safeText(qs.get('fbclid'),160),
       landing_page:path,
-      referrer:document.referrer?referrerDomain(document.referrer):undefined
+      referrer:document.referrer?referrerDomain(document.referrer):undefined,
+      invalid_source:invalidSource||undefined
     };
     if(!consentAllowsAnalytics()) return incoming;
     try{
       const saved=JSON.parse(sessionStorage.getItem(ATTR_KEY)||'{}');
+      if(isInvalidAcquisitionSource(saved.utm_source)){
+        delete saved.utm_source;
+        saved.invalid_source=true;
+        sessionStorage.setItem(ATTR_KEY,JSON.stringify(saved));
+      }
       const campaignHit=incoming.utm_source||incoming.utm_medium||incoming.utm_campaign||incoming.gclid||incoming.fbclid;
       if(!saved.landing_page||(campaignHit&&!isSameInternalCampaign(saved,incoming))){
         sessionStorage.setItem(ATTR_KEY,JSON.stringify(incoming));
@@ -189,7 +201,7 @@
         if(host&&host!==location.hostname) return 'referral';
       }
     }catch(e){}
-    return source?'other_campaign':'direct';
+    return source?'other_campaign':attr.invalid_source?'unknown_attribution':'direct';
   }
 
   function readConsent(){
@@ -212,7 +224,8 @@
     const out={};
     Object.entries(params).forEach(([k,v])=>{
       if(v===undefined||v===null||v==='') return;
-      if(typeof v==='string') out[k]=safeText(v,220);
+      if(k==='submission_id'&&typeof v==='string'&&/^senso_[a-z0-9_-]{10,80}$/i.test(v)) out[k]=v;
+      else if(typeof v==='string') out[k]=safeText(v,220);
       else if(typeof v==='number'||typeof v==='boolean') out[k]=v;
     });
     return out;
@@ -244,10 +257,16 @@
     s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA4_ID);
     document.head.appendChild(s);
     window.gtag('js',new Date());
+    const pageLocation=new URL(location.href);
+    const invalidSource=isInvalidAcquisitionSource(pageLocation.searchParams.get('utm_source'));
+    if(invalidSource){
+      pageLocation.searchParams.delete('utm_source');
+    }
     window.gtag('config',GA4_ID,{
       send_page_view:true,
       allow_google_signals:false,
-      business_area:businessArea()
+      business_area:businessArea(),
+      ...(invalidSource?{page_location:pageLocation.href}:{})
     });
   }
 
@@ -461,7 +480,9 @@
     if(isQa||!canMarketing()||typeof window.fbq!=='function') return;
     const p=clean(params);
     try{
-      if(['artwork_enquiry','artist_enquiry','studio_enquiry','consulting_enquiry','general_contact'].includes(event)) window.fbq('track','Lead',p);
+      if(['artwork_enquiry','artist_enquiry','studio_enquiry','consulting_enquiry','general_contact'].includes(event)){
+        if(p.submission_id) window.fbq('track','Lead',p,{eventID:p.submission_id});
+      }
       else if(event==='senso_contact_click') window.fbq('track','Contact',p);
       else if(event==='senso_artwork_enquiry_open') window.fbq('trackCustom','ArtworkEnquiryOpen',p);
       else if(event==='senso_studio_interest') window.fbq('trackCustom','StudioInterest',p);
@@ -589,7 +610,8 @@
       request:read('request'),
       interest:read('interest'),
       journey:read('journey'),
-      project_type:read('project_type')
+      project_type:read('project_type'),
+      curatorial_service:businessArea()==='curatorial_services'?read('service'):undefined
     });
   }
 
@@ -623,18 +645,36 @@
 
   function conversionType(form){
     if(isSelectedWorksForm(form)) return 'artwork_enquiry';
-    const type=formFunnels.get(pageSlug)?.[1];
-    if(type) return type;
-    if(artistProfiles.has(pageSlug)) return 'artist_enquiry';
-    return 'general_contact';
+    const funnel=formFunnels.get(pageSlug);
+    if(funnel){
+      // The consulting navigation CTA queries this without a form.
+      if(!form) return funnel[1];
+      const expectedId=funnel[1]==='newsletter_signup'?'contact-form':funnel[0];
+      return form.id===expectedId?funnel[1]:undefined;
+    }
+    if(artistProfiles.has(pageSlug)&&form?.id==='contact-form') return 'artist_enquiry';
+    if(businessArea()==='curatorial_services'&&form?.querySelector('[name="source"]')?.value==='Curatorial Services website') return 'general_contact';
+    // Unknown forms must not produce a commercial lead by default.
+    return undefined;
   }
 
   document.addEventListener('focusin',event=>{
     const form=event.target?.closest?.('form');
     if(!form||!event.target.matches('input:not([type="hidden"]),select,textarea')) return;
     const visit=formVisit(form);
-    startForm(visit,{...visit.details,...formContext(form,undefined,visit.details)});
+    trackFormStage(visit,'opened',{...visit.details,...formContext(form,undefined,visit.details)});
   },true);
+  // Focus alone is not an enquiry start; capture the first actual user edit.
+  function onFormEdit(event){
+    if(!event.isTrusted) return;
+    const field=event.target;
+    const form=field?.closest?.('form');
+    if(!form||!field.matches('input:not([type="hidden"]):not([type="submit"]):not([type="button"]),select,textarea')) return;
+    const visit=formVisit(form);
+    startForm(visit,{...visit.details,...formContext(form,undefined,visit.details)});
+  }
+  document.addEventListener('input',onFormEdit,true);
+  document.addEventListener('change',onFormEdit,true);
 
   document.addEventListener('submit',event=>{
     if(!inFlightForms.has(event.target)) return;
@@ -666,7 +706,11 @@
       try{
         let context;
         try{
-          context={...visit.details,...formContext(form,body,visit.details)};
+          // One opaque receipt ID per form visit, stable across retries. It
+          // travels with the actual submission, not the visitor's identity.
+          if(!visit.submissionId) visit.submissionId='senso_'+(crypto.randomUUID?.()||(Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)));
+          body.set('senso_submission_id',visit.submissionId);
+          context={...visit.details,...formContext(form,body,visit.details),submission_id:visit.submissionId};
           startForm(visit,context);
           window.sensoTrack('senso_form_submit_attempt',context);
         }catch(e){}
@@ -693,7 +737,8 @@
           if(context){
             try{
               const type=conversionType(form);
-              window.sensoTrack(type,{...context,conversion_type:type,service:context.business_area||businessArea()});
+              if(type) window.sensoTrack(type,{...context,conversion_type:type,service:context.business_area||businessArea()});
+              else window.sensoTrack('senso_unclassified_form_success',{form_id:context.form_id,submission_id:visit.submissionId});
             }catch(e){}
           }
         }
@@ -756,7 +801,10 @@
       const card=el.matches('.monthly-work')?el:el.closest('.work');
       const artwork={...artworkContext(card),business_area:'collect_art',cta_location};
       window.sensoTrack('senso_artwork_click',artwork);
-      window.sensoTrack('senso_artwork_enquiry_open',artwork);
+      // Photo/Selected Works opens are artwork exploration, not buyer intent.
+      // The Gallery CTA is explicit intent; real form edits/submits remain
+      // measurable for all entry points without changing the existing modal.
+      if(el.matches('.gallery-cta')) window.sensoTrack('senso_artwork_enquiry_open',artwork);
       openForm(document.getElementById('artEnquiryForm'),artwork,true);
       return;
     }
