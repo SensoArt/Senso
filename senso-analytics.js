@@ -289,9 +289,9 @@
   function applyConsent(consent){
     updateGoogleConsent(consent);
     if(consent.analytics) loadGA();
-    if(consent.marketing) loadMeta();
+    if(consent.marketing&&!metaLoaded) loadMeta();
     else if(typeof window.fbq==='function'){
-      try{window.fbq('consent','revoke')}catch(e){}
+      try{window.fbq('consent',consent.marketing?'grant':'revoke')}catch(e){}
     }
   }
 
@@ -306,6 +306,7 @@
     }else{
       try{sessionStorage.removeItem(ATTR_KEY);sessionStorage.removeItem(SESSION_KEY)}catch(e){}
       sid=undefined;
+      document.querySelectorAll('form input[type="hidden"][name="senso_session_id"]').forEach(input=>input.remove());
     }
     applyConsent(value);
     if(value.analytics&&!hadAnalytics){
