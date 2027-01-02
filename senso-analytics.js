@@ -677,6 +677,32 @@
   document.addEventListener('input',onFormEdit,true);
   document.addEventListener('change',onFormEdit,true);
 
+  // Curatorial Services uses Formspree's native HTML POST + hosted success
+  // page. This route cannot observe a server acceptance response in-page.
+  // Attach a non-PII receipt key and record an ATTEMPT only. The authoritative
+  // conversion is the Formspree-accepted receipt, correlated by the same key.
+  document.addEventListener('submit',event=>{
+    const form=event.target;
+    if(businessArea()!=='curatorial_services'||!(form instanceof HTMLFormElement)) return;
+    const action=form.getAttribute('action')||'';
+    let destination;
+    try{destination=new URL(action,location.href)}catch(e){return}
+    if(destination.origin!=='https://formspree.io'||!destination.pathname.startsWith('/f/')) return;
+    const visit=formVisit(form);
+    if(!visit.submissionId){
+      const uuid=crypto?.randomUUID?.()||Date.now().toString(36)+'_'+Math.random().toString(36).slice(2);
+      visit.submissionId='senso_'+uuid;
+    }
+    addHidden(form,'senso_submission_id',visit.submissionId);
+    const context={...formContext(form,undefined,visit.details),submission_id:visit.submissionId};
+    startForm(visit,context);
+    window.sensoTrack('senso_form_submit_attempt',{
+      ...context,receipt_method:'formspree_native'
+    });
+    // Do not prevent default or emit Lead: Formspree owns success/failure
+    // and the existing user-facing confirmation/redirect remains intact.
+  },true);
+
   document.addEventListener('submit',event=>{
     if(!inFlightForms.has(event.target)) return;
     event.preventDefault();
